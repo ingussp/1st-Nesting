@@ -25,4 +25,5 @@
       <icon>icons/nesting_icon.png</icon>
     </workbench>
   </content>
+  <depend type="python" version_gte="1.0.4">clinesting</depend>
 </package>

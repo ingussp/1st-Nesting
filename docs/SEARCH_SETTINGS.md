@@ -45,10 +45,6 @@ main panel is open. The menu is also available when no task panel is open.
 Batch size defaults to 65,536 and accepts values from 256 to 262,144. It controls
 GPU batching and retains the `GpuBatchSize` preference.
 
-Below Batch size, the CLI-nesting row contains **Check for updates**. It explicitly
-checks for the latest stable engine release and offers a matching system download;
-opening Settings does not start a network request. See [engine updates](ENGINE_UPDATES.md).
-
 ## The two geometric tolerances
 
 Contour approximation tolerance (`BoundaryResolution`, default 0.01 mm) belongs

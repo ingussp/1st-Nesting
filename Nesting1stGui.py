@@ -1814,13 +1814,10 @@ class NestingTaskPanel:
             except Exception:
                 return 1
 
-    # Locate the bundled nesting CLI executable, falling back to one on PATH.
+    # Locate the CLI-nesting executable provided by the clinesting PyPI package.
     def _nesting_cli_executable(self):
         from Nesting1stRuntime import find_executable
-        try:
-            return find_executable(os.path.dirname(os.path.abspath(__file__)))
-        except RuntimeError:
-            return None
+        return find_executable()
 
     def _show_gpus(self):
         from Nesting1stGpu import GpuDiscovery

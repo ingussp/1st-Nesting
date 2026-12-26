@@ -1,29 +1,24 @@
-"""Bundled executable selection and immutable geometry for a nesting job."""
+"""Executable selection and immutable geometry for a nesting job."""
+
 import os
-import platform
+import sys
 
 
-def executable_candidates(workbench, system=None, machine=None):
-    system = system or platform.system()
-    machine = (machine or platform.machine()).lower()
-    arch = {"amd64": "x86_64", "x64": "x86_64", "aarch64": "arm64"}.get(machine, machine)
-    if system == "Windows" and arch == "x86_64":
-        folders, filename = ["windows-x86_64"], "clinesting.exe"
-    elif system == "Linux" and arch in ("x86_64", "arm64"):
-        folders, filename = ["linux-x86_64" if arch == "x86_64" else "linux-aarch64"], "clinesting"
-    elif system == "Darwin" and arch in ("x86_64", "arm64"):
-        folders, filename = ["macos-universal2", "macos-" + arch], "clinesting"
-    else:
-        raise RuntimeError("Unsupported nesting platform: %s / %s" % (system, machine))
-    return [os.path.join(os.path.abspath(workbench), "clinesting", folder, filename) for folder in folders]
+def find_executable():
+    """Return the path to the CLI-nesting executable.
 
-
-def find_executable(workbench, system=None, machine=None):
-    for path in executable_candidates(workbench, system, machine):
-        if os.path.isfile(path):
-            if (system or platform.system()) != "Windows" and not os.access(path, os.X_OK):
-                raise RuntimeError("The bundled CLI is not executable: " + path)
-            return path
+    Prefer the binary bundled in the `clinesting` PyPI package. Fall back to a
+    manually placed binary in the workbench folder.
+    """
+    try:
+        from clinesting import binary_path
+        return str(binary_path())
+    except (ImportError, FileNotFoundError):
+        pass
+    name = "clinesting.exe" if sys.platform == "win32" else "clinesting"
+    local = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+    if os.path.isfile(local):
+        return local
     return None
 
 

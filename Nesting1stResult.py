@@ -1608,7 +1608,7 @@ class NestingProcessManager(object):
 
     def _find_nesting_cli_executable(self):
         from Nesting1stRuntime import find_executable
-        return find_executable(self._module_directory())
+        return find_executable()
 
     def _process_alive(self):
         return self.process is not None and self.process.poll() is None
@@ -1811,9 +1811,7 @@ class NestingProcessManager(object):
             self.cancel_path = os.path.join(directory, expected_cancel)
             self.cli_path = self._find_nesting_cli_executable()
             if not self.cli_path:
-                from Nesting1stRuntime import executable_candidates
-                raise RuntimeError(tr('nesting_cli_executable_was_not_found_expected_location_s')
-                                   % executable_candidates(directory)[0])
+                raise RuntimeError(tr('nesting_cli_python_package_missing'))
             # Only remove this job's marker and the old root snapshot. The CLI
             # locks and clears results history when continuous mode starts.
             self._remove_cancel_marker()

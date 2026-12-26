@@ -12,14 +12,13 @@ for saved-document and preference compatibility.
 
 1st Nesting connects FreeCAD geometry to the [CLI-nesting engine](https://github.com/ingussp/CLI-nesting). Prepare parts, quantities, rotations and stock in FreeCAD, run a nesting search, then inspect the layout as original FreeCAD geometry or export an SVG report. Texture groups keep manually arranged parts together so their relative positions and grain direction survive nesting.
 
-On first use, the workbench offers to download the latest stable CLI-nesting release for **Windows x64, Linux x64, Linux ARM64 or macOS Universal 2**. An existing Windows executable is also included; it remains available until a successful update. Settings includes **Check for updates**. See [engine installation and updates](docs/ENGINE_UPDATES.md).
+The CLI-nesting engine is installed automatically as the `clinesting` Python package from PyPI through the FreeCAD Addon Manager. It supports **Windows x64, Linux x64, Linux ARM64 and macOS Universal 2**.
 
 ## Contents
 
 - [Features](#features)
 - [Requirements and installation](#requirements-and-installation)
 - [Quick start](#quick-start)
-- [Engine updates](#engine-updates)
 - [Parts and contours](#parts-and-contours)
 - [Sheets and offcuts](#sheets-and-offcuts)
 - [Texture direction and matching](#texture-direction-and-matching)
@@ -54,9 +53,46 @@ On first use, the workbench offers to download the latest stable CLI-nesting rel
 | --- | --- |
 | FreeCAD | Tested with FreeCAD 1.0 and 1.1 on Windows x64 |
 | Python and Qt | FreeCAD's bundled Python, Part module and PySide; no separate pip installation is needed for normal use |
-| Nesting engine | Matching CLI-nesting GitHub release, offered on first use; an existing Windows x64 build is included |
+| Nesting engine | `clinesting` Python package from PyPI, installed automatically by the Addon Manager |
 | GPU | Optional; OpenCL must be provided by an installed GPU driver |
 | File access | The workbench folder must be writable for job files, logs and locks |
+
+### Installing the nesting engine without the Addon Manager
+
+The Addon Manager installs the `clinesting` engine package automatically. If you
+installed the workbench manually (by copying files or cloning the repository),
+install the engine in one of two ways.
+
+**Option 1 — place the binary in the workbench folder.** Download the platform
+archive from the [CLI-nesting releases](https://github.com/ingussp/CLI-nesting/releases)
+page, extract the executable, and place it directly in the `1stNesting` workbench
+folder under its platform name:
+
+| Platform | Release archive | Executable |
+| --- | --- | --- |
+| Windows x64 | `clinesting-windows-x86_64.tar.gz` | `clinesting.exe` |
+| Linux x64 | `clinesting-linux-x86_64.tar.gz` | `clinesting` |
+| Linux ARM64 | `clinesting-linux-aarch64.tar.gz` | `clinesting` |
+| macOS Universal 2 | `clinesting-macos-universal2.tar.gz` | `clinesting` |
+
+On Linux and macOS, make the file executable with `chmod +x clinesting`. The
+workbench looks in its own folder for the engine when the `clinesting` Python
+package is not installed.
+
+**Option 2 — install the `clinesting` Python package** into FreeCAD's bundled
+Python:
+
+```powershell
+# Windows — adjust the FreeCAD path if yours differs
+& "$env:LOCALAPPDATA\Programs\FreeCAD 1.1\bin\python.exe" -m pip install clinesting
+```
+
+```bash
+# Linux / macOS — use the Python executable that ships with FreeCAD
+python -m pip install clinesting
+```
+
+Restart FreeCAD and select **1st Nesting** in the workbench selector.
 
 ### Windows
 
@@ -64,7 +100,7 @@ On first use, the workbench offers to download the latest stable CLI-nesting rel
 2. Open `C:\Users\YOUR_USER_NAME\AppData\Roaming\FreeCAD\Mod` and place the downloaded workbench files in a subfolder named `1stNesting`.
 3. Ensure `InitGui.py` is directly inside `1stNesting`, without an extra nested archive folder.
 4. Start FreeCAD and select **1st Nesting** in the workbench selector.
-5. Accept the first-use offer to download the engine for your system, or install later from Settings.
+5. When installed through the Addon Manager, the `clinesting` engine package is installed automatically.
 6. Open **Nesting Tool** from its toolbar/menu. The gear button opens settings; settings are also available from the workbench menu.
 
 For a new installation with Git:
@@ -78,17 +114,13 @@ The clone command requires a destination that does not already contain a checkou
 
 ### Linux and macOS
 
-Install the workbench under the `Mod` folder in FreeCAD's user data directory. Accept the first-use offer or use **Settings → Check for updates** to install the matching release. Manual installations can use these repository-relative paths:
+Install the workbench under the `Mod` folder in FreeCAD's user data directory. When installed through the Addon Manager, the `clinesting` Python package is installed automatically with platform-specific binaries. For a manual installation, install it into FreeCAD's bundled Python:
 
-| Platform | Path |
-| --- | --- |
-| Linux x64 | `clinesting/linux-x86_64/clinesting` |
-| Linux ARM64 | `clinesting/linux-aarch64/clinesting` |
-| macOS Universal 2, preferred | `clinesting/macos-universal2/clinesting` |
-| macOS Intel fallback | `clinesting/macos-x86_64/clinesting` |
-| macOS Apple Silicon fallback | `clinesting/macos-arm64/clinesting` |
+```bash
+python -m pip install clinesting
+```
 
-These folders are initially placeholders; the updater fills the matching folder and sets Linux/macOS executable permission. A manually supplied executable must implement the same JSON/job protocol. The workbench does not search PATH for another nesting executable. See [engine documentation](clinesting/README.md).
+Use the Python executable that ships with your FreeCAD installation so the package is visible to the workbench.
 
 ## Quick start
 
@@ -110,15 +142,6 @@ editor continues to use sheet-local millimetre geometry. Select the manufactured
 for machining, excluding stock borders, offcut outlines and the unplaced preview.
 Restart FreeCAD and run nesting again to generate the new structure; existing saved
 FCStd documents retain their original structure.
-
-## Engine updates
-
-Open Settings and press **Check for updates** in the CLI-nesting row below Batch size.
-Checks use the latest stable release; a newer version offers installation, while the
-same or an older version leaves the engine untouched. Downloads run in the background
-with Cancel, SHA-256/archive/architecture/version checks and rollback on failed replacement.
-The engine cannot be replaced during an active nesting job. Original geometry and
-saved job files are unaffected by installation. See [the update guide](docs/ENGINE_UPDATES.md).
 
 ## Parts and contours
 
@@ -260,7 +283,7 @@ SVG is a layout/report export with millimetre geometry and a scaled page present
 
 ## Job files and saved data
 
-The following files are created **in the workbench folder**, not beside the platform-specific executable:
+The following files are created **in the workbench folder**:
 
 | File | Purpose |
 | --- | --- |
@@ -287,7 +310,7 @@ User-defined part labels and technical identifiers remain unchanged. Automated c
 | Symptom | What to check |
 | --- | --- |
 | Workbench is missing | Correct `Mod/1stNesting` location, direct `InitGui.py`, then restart FreeCAD |
-| Executable not found | Correct platform folder; only Windows x64 is bundled |
+| Nesting CLI not found | Install the `clinesting` Python package or reinstall through the Addon Manager |
 | Job files cannot be written | Write access to the workbench folder |
 | GPU list is empty | Use Show GPUs and check the installed OpenCL driver; try CPU mode |
 | DXF/SVG cannot be used | Closed contours, usable scale, correct import and valid projected geometry |
@@ -302,7 +325,7 @@ For reproducible problems, include FreeCAD version, operating system, steps, rel
 
 ## Development and validation
 
-The workbench is Python code loaded by FreeCAD. The nesting executable is maintained in the separate [CLI-nesting repository](https://github.com/ingussp/CLI-nesting).
+The workbench is Python code loaded by FreeCAD. The nesting engine is distributed as the [clinesting](https://pypi.org/project/clinesting/) Python package; its source lives in the [CLI-nesting repository](https://github.com/ingussp/CLI-nesting).
 
 | Module or folder | Responsibility |
 | --- | --- |
@@ -313,10 +336,8 @@ The workbench is Python code loaded by FreeCAD. The nesting executable is mainta
 | `Nesting1stOffcutShowDialog.py`, `Nesting1stPartHoles.py` | Stock editing and selectable holes |
 | `Nesting1stGrain*.py` | Texture alignment, group model and manual editor |
 | `Nesting1stExport.py`, `Nesting1stRuntime.py` | Polygon export and engine/job protocol |
-| `Nesting1stEngine.py`, `Nesting1stEngineUI.py` | Release selection, verified installation, first-use setup and explicit updates |
 | `Nesting1stResult.py`, `Nesting1stResultSVG.py` | FreeCAD reconstruction and SVG reports |
 | `Nesting1stAsync.py`, `Nesting1stGpu.py`, `Nesting1stWaitDialog.py` | Job execution, device discovery and progress/cancellation |
-| `clinesting/` | Platform binaries, build manifest and dependency licence texts |
 | `lng/`, `docs/`, `tests/` | Language catalogs, focused documentation and regression checks |
 
 Run ordinary Python tests from the repository root:
@@ -340,6 +361,6 @@ Report bugs or suggest improvements through [GitHub issues](https://github.com/i
 
 Original 1st Nesting workbench code, documentation and original assets are released under the [MIT licence](LICENSE). It permits free use, modification and redistribution, including commercial use, subject to retaining its notice; see the [standard MIT licence](https://opensource.org/license/mit).
 
-Separately sourced components retain their own terms. The bundled engine uses Clipper2 (Boost Software License 1.0), nlohmann/json (MIT) and OpenCL-Headers (Apache 2.0); their complete texts are preserved in `clinesting/licenses/`.
+Separately sourced components retain their own terms. The `clinesting` engine package is MIT-licensed and ships its own `LICENSE.txt`. Its compiled-in dependencies — Clipper2 (Boost Software License 1.0), nlohmann/json (MIT) and OpenCL-Headers (Apache 2.0) — have their complete texts retained in the CLI-nesting source repository.
 
-The pinned CLI-nesting source and binary bundle do **not currently declare a separate licence for the engine's own code**. The 1st Nesting MIT grant does not assign a licence to that separate component. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for exact scope, source commit and dependency notices. FreeCAD, Qt and installed drivers have their own licences.
+The CLI-nesting engine source is MIT-licensed and distributed as the `clinesting` package; it is a separate component from the 1st Nesting workbench. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for scope and dependency notices. FreeCAD, Qt and installed drivers have their own licences.

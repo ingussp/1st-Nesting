@@ -46,10 +46,6 @@ class Nesting1stWorkbench(Workbench):
     def GetClassName(self): 
         return "Gui::PythonWorkbench"
 
-    def Activated(self):
-        from Nesting1stEngineUI import offer_first_run
-        offer_first_run()
-
 # Expose the command that opens the nesting task panel.
 class RunNestingCommand:
     # Return the command label, tooltip and custom icon path, with an icon fallback.
@@ -77,8 +73,6 @@ class RunNestingCommand:
         import Nesting1stGui
         panel = Nesting1stGui.NestingTaskPanel()
         Gui.Control.showDialog(panel)
-        from Nesting1stEngineUI import offer_first_run
-        offer_first_run()
 
         # Automatic add: if user already has selection in the main document (not the preview),
         # call panel.add_selected_objects() so the selected bodies are copied into the preview/table.
