@@ -11,7 +11,7 @@ registrations belong to the previous process and are replaced on the next launch
 
 ## Repository and installation
 
-The GitHub repository remains [ingussp/IP-Nesting](https://github.com/ingussp/IP-Nesting),
+The GitHub repository remains [ingussp/1st-Nesting-Freecad](https://github.com/ingussp/1st-Nesting-Freecad),
 and an existing installation stays in its `Mod/IP-Nesting` folder. The folder name
 does not determine the visible workbench name. Avoid installing a second copy into
 another Mod folder while the existing installation is present.

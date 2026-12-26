@@ -4,7 +4,7 @@
 
 The workbench is named **1st Nesting**. Its Python modules use the `Nesting1st` prefix
 (for example, `Nesting1stGui.py`); Python's normal import syntax cannot use a module
-identifier beginning with a digit. The repository is `ingussp/1st-Nesting`; new installations use the
+identifier beginning with a digit. The repository is `ingussp/1st-Nesting-Freecad`; new installations use the
 `1stNesting` folder inside FreeCAD’s `Mod` directory. See [rename compatibility](docs/RENAME_COMPATIBILITY.md)
 for saved-document and preference compatibility.
 
@@ -107,7 +107,7 @@ For a new installation with Git:
 
 ```powershell
 New-Item -ItemType Directory -Force -Path "$env:APPDATA\FreeCAD\Mod"
-git clone https://github.com/ingussp/1st-Nesting.git "$env:APPDATA\FreeCAD\Mod\1stNesting"
+git clone https://github.com/ingussp/1st-Nesting-Freecad.git "$env:APPDATA\FreeCAD\Mod\1stNesting"
 ```
 
 The clone command requires a destination that does not already contain a checkout. Preserve your local changes, job files and results before updating an existing installation. To locate FreeCAD's actual user data folder, run `App.getUserAppDataDir()` in its Python console.
@@ -355,7 +355,7 @@ Geometry and GUI checks need **FreeCAD's bundled Python**, including its Part an
 
 Other native checks are `freecad_grain_controls.py`, `freecad_grain_matching.py`, `freecad_result_svg.py`, `freecad_progress_and_view.py`, `freecad_dxf_batch_import.py`, `freecad_search_settings.py` and `gui_language_smoke.py` in `tests/`. GUI scripts use offscreen Qt where appropriate; integration checks use disposable job folders. Adjust the Python path to your FreeCAD installation. The matching test accepts `CLINESTING_EXE` for a compatible test engine and `GRAIN_MATCH_SCREENSHOT` for a preview screenshot destination.
 
-Report bugs or suggest improvements through [GitHub issues](https://github.com/ingussp/1st-Nesting/issues). Include a minimal example and expected versus actual behaviour. Preserve translation placeholders, millimetre job coordinates and input/session/result identity checks when contributing.
+Report bugs or suggest improvements through [GitHub issues](https://github.com/ingussp/1st-Nesting-Freecad/issues). Include a minimal example and expected versus actual behaviour. Preserve translation placeholders, millimetre job coordinates and input/session/result identity checks when contributing.
 
 ## Licensing
 
