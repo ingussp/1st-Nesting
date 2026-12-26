@@ -560,18 +560,6 @@ def show_settings():
     batch_spin.valueChanged.connect(lambda value: write_gpu_batch_size(value, preferences))
     _menu._gpu_batch_spin = batch_spin
 
-    # Explicit engine updates do not start network requests when Settings opens.
-    update_button = ui_widget(QtGui.QPushButton, tr('engine.check_updates'))
-    _menu.addAction(_menu_control_action(_menu, tr('engine.title'), update_button))
-    _menu._engine_update_button = update_button
-
-    def check_engine_updates():
-        _menu.close()
-        from Nesting1stEngineUI import check_updates
-        check_updates()
-
-    update_button.clicked.connect(check_engine_updates)
-
     # Language selection submenu is shown last in the settings list.
     _menu.addMenu(languages)
     container = QtGui.QWidget(languages)
