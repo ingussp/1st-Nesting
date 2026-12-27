@@ -1498,6 +1498,7 @@ class NestingResultImporter(object):
 
         group = self.result_doc.addObject("App::DocumentObjectGroup", "Unplaced_parts")
         group.Label = tr('unplaced_parts')
+        unplaced_color = (1.0, 0.0, 0.0)
 
         label = self._make_annotation(
             tr('unplaced_parts_label') % len(parts),
@@ -1505,6 +1506,9 @@ class NestingResultImporter(object):
             label_size,
         )
         if label is not None:
+            view = getattr(label, "ViewObject", None)
+            if hasattr(view, "TextColor"):
+                view.TextColor = unplaced_color
             try:
                 group.addObject(label)
             except Exception:
@@ -1522,7 +1526,7 @@ class NestingResultImporter(object):
             border.Shape = Part.makePolygon(rect_points)
             border.Label = tr('unplaced_parts_border')
             try:
-                border.ViewObject.LineColor = (1.0, 0.0, 0.0)
+                border.ViewObject.LineColor = unplaced_color
                 border.ViewObject.LineWidth = 2.0
                 border.ViewObject.DisplayMode = "Wireframe"
             except Exception:
