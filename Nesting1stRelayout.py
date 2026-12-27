@@ -62,31 +62,32 @@ class NestingRelayoutManager:
             pass
         return obj
 
-    # Align a chosen large-face normal to +Z, choosing the smaller of the two largest faces.
-    def align_to_largest_face(self, obj):
-        """
-        Return a rotation aligning a selected large-face normal with +Z.
-
-        Choose the smaller of the two largest faces; its lower area usually
-        means more holes, so the face with holes points upward. Return an
-        identity rotation when no face is available or evaluation fails.
-        """
+    @staticmethod
+    def align_to_largest_face(obj):
+        """Return the absolute rotation for a flat preview, preserving in-plane rotation."""
+        original = obj.Placement.Rotation
         try:
-            # Rank faces by area before choosing the face whose normal will point upward.
             faces = sorted(obj.Shape.Faces, key=lambda f: f.Area, reverse=True)
             if not faces:
-                return App.Rotation()
-            best_face = faces[0]
-            if len(faces) >= 2 and faces[1].Area < faces[0].Area:
-                best_face = faces[1]
-            u_min, u_max, v_min, v_max = best_face.ParameterRange
-            u_mid = u_min + (u_max - u_min) / 2.0
-            v_mid = v_min + (v_max - v_min) / 2.0
-            normal = best_face.normalAt(u_mid, v_mid)
-            return App.Rotation(normal, App.Vector(0, 0, 1))
+                return original
+
+            def normal(face):
+                u0, u1, v0, v1 = face.ParameterRange
+                return face.normalAt((u0 + u1) / 2, (v0 + v1) / 2)
+
+            # Prefer the drilled side only when it faces opposite the largest
+            # face. A smaller side wall must never become the top by area rank.
+            up = normal(faces[0])
+            if len(faces) > 1 and faces[1].Area < faces[0].Area:
+                other = normal(faces[1])
+                if up.dot(other) < -1 + 1e-7:
+                    up = other
+            # Shape.Faces already includes Placement. The alignment is a delta
+            # in document coordinates, applied after the original rotation.
+            return App.Rotation(up, App.Vector(0, 0, 1)).multiply(original)
         except Exception:
             App.Console.PrintError(tr('align_to_largest_face_failed') + traceback.format_exc())
-            return App.Rotation()
+            return original
 
     # -------------------------
     # Core behaviour

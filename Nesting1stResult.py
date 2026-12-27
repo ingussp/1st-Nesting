@@ -990,6 +990,8 @@ class NestingResultImporter(object):
 
     # Build an instance name from the placement ID or source/instance indices.
     def _result_object_name(self, placement):
+        if "unplaced_index" in placement:
+            return "Unplaced_%d" % placement["unplaced_index"]
         object_id = placement.get(
             "id"
         )
@@ -1454,58 +1456,48 @@ class NestingResultImporter(object):
         )
         return _safe_int(value)
 
-    # Resolve a normalized 2D outline for a source part.
-    def _source_display_points(self, source_part):
-        source_part = source_part or {}
-        points = source_part.get("points")
-        if not points:
-            return []
-        return _close_vectors(_points_to_vectors(points))
-
-    # Draw the distinct unplaced part outlines inside a red boundary below the sheets.
     def _create_unplaced_group(self):
-        if Part is None:
-            return None
-        unplaced = self.result_data.get("unplaced", []) or []
-        if not unplaced:
-            return None
+        """Render every unplaced instance with the same geometry and packing as preview."""
+        from Nesting1stGrain import GrainPreparer
 
-        distinct = {}
-        for entry in unplaced:
-            idx = self._unplaced_source_index(entry)
-            if idx in distinct:
-                continue
-            points = self._source_display_points(self._get_source_part(idx))
-            if len(points) < 3:
-                continue
-            distinct[idx] = points
-        if not distinct:
+        unplaced = self.result_data.get("unplaced") or []
+        if not unplaced:
             return None
 
         font_size = max(12.0, min(200.0, self._sheet_max_y * 0.02))
         gap = max(2.0, font_size * 0.5)
-        max_w = 0.0
-        max_h = 0.0
-        for points in distinct.values():
-            xs = [p.x for p in points]
-            ys = [p.y for p in points]
-            max_w = max(max_w, max(xs) - min(xs))
-            max_h = max(max_h, max(ys) - min(ys))
-        cell_w = max_w + gap
-        cell_h = max_h + gap
-        count = len(distinct)
-        cols = max(1, int(math.ceil(math.sqrt(count))))
-        rows = int(math.ceil(count / float(cols)))
-        rect_w = cols * cell_w + gap
-        rect_h = rows * cell_h + gap
-        label_offset = font_size * 1.6
         margin_y = max(50.0, font_size * 2.0)
+        rect_top = -margin_y - font_size * 1.6
+        parts = []
+        # The CLI returns search order. Restore the input order for equal heights.
+        for position, entry in enumerate(sorted(unplaced, key=self._unplaced_source_index)):
+            idx = self._unplaced_source_index(entry)
+            source = self._get_source_part(idx)
+            placement = dict(unplaced_index=position, source_part_index=idx, instance_index=position)
+            if source.get("shape_brep") or (self._get_source_type(source) == "3d"
+                                             and self._get_preview_object_name(source)):
+                ok = self._import_3d_instance(source, placement)
+            else:
+                placement.update(absolute_points=source.get("points", []),
+                                 absolute_holes=source.get("holes") or [])
+                ok = self._import_2d_instance(source, placement)
+            if not ok:
+                raise ValueError("Cannot restore unplaced part %d" % idx)
+            obj = self.result_doc.getObject(self._result_object_name(placement))
+            obj.addProperty("App::PropertyString", "NestingPreviewName", "1st Nesting")
+            obj.NestingPreviewName = self._get_preview_object_name(source) or ""
+            parts.append(obj)
+
+        GrainPreparer.pack_grain_parts(self.result_doc.Name, [obj.Name for obj in parts],
+                                       target_x=gap, target_y=rect_top - gap)
+        rect_w = max(obj.Shape.BoundBox.XMax for obj in parts) + gap
+        rect_bottom = min(obj.Shape.BoundBox.YMin for obj in parts) - gap
 
         group = self.result_doc.addObject("App::DocumentObjectGroup", "Unplaced_parts")
         group.Label = tr('unplaced_parts')
 
         label = self._make_annotation(
-            tr('unplaced_parts_label') % count,
+            tr('unplaced_parts_label') % len(parts),
             App.Vector(gap, -margin_y, 0),
             font_size,
         )
@@ -1515,8 +1507,6 @@ class NestingResultImporter(object):
             except Exception:
                 pass
 
-        rect_top = -margin_y - label_offset
-        rect_bottom = rect_top - rect_h
         rect_points = [
             App.Vector(0.0, rect_top, 0.0),
             App.Vector(rect_w, rect_top, 0.0),
@@ -1538,34 +1528,8 @@ class NestingResultImporter(object):
         except Exception:
             pass
 
-        for position, idx in enumerate(distinct):
-            points = distinct[idx]
-            col = position % cols
-            row = position // cols
-            cell_x = gap + col * cell_w
-            cell_top = rect_top - gap - row * cell_h
-            min_x = min(p.x for p in points)
-            min_y = min(p.y for p in points)
-            tx = cell_x + gap * 0.5 - min_x
-            ty = cell_top - cell_h + gap * 0.5 - min_y
-            translated = _close_vectors(
-                [App.Vector(p.x + tx, p.y + ty, 0.0) for p in points]
-            )
-            if len(translated) < 4:
-                continue
-            try:
-                obj = self.result_doc.addObject("Part::Feature", "Unplaced_%d" % position)
-                obj.Shape = Part.makePolygon(translated)
-                obj.Label = str(self._get_source_part(idx).get("label", idx))
-                try:
-                    obj.ViewObject.LineColor = (0.8, 0.0, 0.0)
-                    obj.ViewObject.LineWidth = 1.0
-                    obj.ViewObject.DisplayMode = "Wireframe"
-                except Exception:
-                    pass
-                group.addObject(obj)
-            except Exception:
-                pass
+        for obj in parts:
+            group.addObject(obj)
 
         return group
 

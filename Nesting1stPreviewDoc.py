@@ -35,32 +35,8 @@ class PreviewDocManager:
         """
         self.panel = panel
     
-    # Return a rotation aligning a selected large-face normal with +Z.
-    def align_to_largest_face(self, obj):
-        """
-        Return a rotation aligning a selected large-face normal with +Z.
+    align_to_largest_face = staticmethod(NestingRelayoutManager.align_to_largest_face)
 
-        Choose the smaller of the two largest faces; its lower area usually
-        means more holes, so the face with holes points upward. Return an
-        identity rotation when no face is available or evaluation fails.
-        """
-        try:
-            # Rank faces by area before choosing the face whose normal will point upward.
-            faces = sorted(obj.Shape.Faces, key=lambda f: f.Area, reverse=True)
-            if not faces:
-                return App.Rotation()
-            best_face = faces[0]
-            if len(faces) >= 2 and faces[1].Area < faces[0].Area:
-                best_face = faces[1]
-            u_min, u_max, v_min, v_max = best_face.ParameterRange
-            u_mid = u_min + (u_max - u_min) / 2.0
-            v_mid = v_min + (v_max - v_min) / 2.0
-            normal = best_face.normalAt(u_mid, v_mid)
-            return App.Rotation(normal, App.Vector(0, 0, 1))
-        except Exception:
-            App.Console.PrintError(tr('align_to_largest_face_failed') + traceback.format_exc())
-            return App.Rotation()
-    
     # Ensure preview document exists; create if needed.
     def ensure_preview_doc(self, reset_counters_if_new=True):
         """
