@@ -179,32 +179,42 @@ class NestingTaskPanel:
             except Exception:
                 return True
 
-        # Select and scroll to the row whose primary object matches the added preview selection.
+        def _preview_name(self, doc, obj):
+            if doc == self.panel.preview_doc_name:
+                return obj
+            if obj.startswith("Unplaced_"):
+                document = App.listDocuments().get(doc)
+                feature = document.getObject(obj) if document else None
+                return getattr(feature, "NestingPreviewName", None)
+            return None
+
         def addSelection(self, doc, obj, sub, pos=None):
             try:
-                if not self._panel_table_alive():
+                if not self._panel_table_alive() or self.panel._suppress_selection_update:
                     return
-                if getattr(self.panel, "_suppress_selection_update", False):
+                name = self._preview_name(doc, obj)
+                if not name:
                     return
-                if doc == self.panel.preview_doc_name:
-                    # Only iterate data rows (exclude control rows)
-                    for r in range(self.panel.table.rowCount() - self.panel.control_rows):
-                        try:
-                            item = self.panel.table.item(r, 0)
-                            # item.data(QtCore.Qt.UserRole) contains the primary preview object name
-                            if item and item.data(QtCore.Qt.UserRole) == obj:
-                                try:
-                                    self.panel._suppress_selection_update = True
-                                    self.panel.table.selectRow(r)
-                                    self.panel.table.scrollToItem(item)
-                                finally:
-                                    self.panel._suppress_selection_update = False
-                                break
-                        except RuntimeError:
-                            self._unregister()
-                            return
-                        except Exception:
-                            App.Console.PrintError(tr('selectionobserver_addselection_per_row_error') + traceback.format_exc())
+                table = self.panel.table
+                for row in range(table.rowCount() - self.panel.control_rows):
+                    item = table.item(row, 0)
+                    if not item or not (item.flags() & QtCore.Qt.ItemIsEnabled):
+                        continue
+                    if item.data(QtCore.Qt.UserRole) != name:
+                        copies = item.data(QtCore.Qt.UserRole + 1)
+                        if isinstance(copies, str):
+                            copies = json.loads(copies or "[]")
+                        if name not in (copies or []):
+                            continue
+                    try:
+                        self.panel._suppress_selection_update = True
+                        table.selectRow(row)
+                        table.scrollToItem(item)
+                    finally:
+                        self.panel._suppress_selection_update = False
+                    break
+            except RuntimeError:
+                self._unregister()
             except Exception:
                 App.Console.PrintError(tr('selectionobserver_addselection_error') + traceback.format_exc())
 
@@ -217,7 +227,7 @@ class NestingTaskPanel:
                     return
                 try:
                     sel = Gui.Selection.getSelectionEx()
-                    still_has = any(s.Doc.Name == self.panel.preview_doc_name for s in sel)
+                    still_has = any(self._preview_name(s.DocumentName, s.ObjectName) for s in sel)
                     if not still_has:
                         try:
                             self.panel.table.clearSelection()
@@ -237,7 +247,7 @@ class NestingTaskPanel:
                     return
                 if getattr(self.panel, "_suppress_selection_update", False):
                     return
-                if doc == self.panel.preview_doc_name:
+                if not doc or doc == self.panel.preview_doc_name or doc.startswith("Nesting_Result"):
                     try:
                         self.panel.table.clearSelection()
                     except RuntimeError:
@@ -3515,11 +3525,16 @@ class NestingTaskPanel:
         # Result documents must be selectable while continuous nesting runs.
         return True
 
-    def reject(self):
+    def shutdown(self):
+        if getattr(self, "_selection_observer", None):
+            self._selection_observer._unregister()
         self._thickness_checker.timer.stop()
         self._nesting_manager.shutdown()
         if getattr(self, "_gpu_discovery", None) is not None:
             self._gpu_discovery.cancel()
+
+    def reject(self):
+        self.shutdown()
         Gui.Control.closeDialog()
         return True
 

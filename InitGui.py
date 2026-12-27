@@ -71,8 +71,10 @@ class RunNestingCommand:
 
         # Create and show the panel
         import Nesting1stGui
-        panel = Nesting1stGui.NestingTaskPanel()
-        Gui.Control.showDialog(panel)
+        from Nesting1stTaskSession import open_panel
+        panel = open_panel(Nesting1stGui.NestingTaskPanel)
+        if panel is None:
+            return
 
         # Automatic add: if user already has selection in the main document (not the preview),
         # call panel.add_selected_objects() so the selected bodies are copied into the preview/table.
