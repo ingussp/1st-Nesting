@@ -1466,8 +1466,11 @@ class NestingResultImporter(object):
 
         font_size = max(12.0, min(200.0, self._sheet_max_y * 0.02))
         gap = max(2.0, font_size * 0.5)
-        margin_y = max(50.0, font_size * 2.0)
-        rect_top = -margin_y - font_size * 1.6
+        # Scale the heading and clearance together, keeping the packing gap unchanged.
+        label_scale = 3.0
+        label_size = label_scale * font_size
+        margin_y = label_scale * max(50.0, font_size * 2.0)
+        rect_top = -margin_y - label_size * 1.6
         parts = []
         # The CLI returns search order. Restore the input order for equal heights.
         for position, entry in enumerate(sorted(unplaced, key=self._unplaced_source_index)):
@@ -1499,7 +1502,7 @@ class NestingResultImporter(object):
         label = self._make_annotation(
             tr('unplaced_parts_label') % len(parts),
             App.Vector(gap, -margin_y, 0),
-            font_size,
+            label_size,
         )
         if label is not None:
             try:

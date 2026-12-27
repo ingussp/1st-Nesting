@@ -2,6 +2,7 @@
 import itertools
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from freecad_bridges import App, Part, QtGui, rectangle
 from PySide import QtCore
@@ -50,12 +51,17 @@ class PreviewTests(unittest.TestCase):
         panel = SimpleNamespace(table=table, control_rows=0, _suppress_selection_update=False,
                                 display_units='mm', preview_doc_name='Nesting_Preview')
         importer = NestingResultImporter(panel)
-        self.assertTrue(importer.import_result(data, show_summary=False))
+        with patch.object(importer, '_make_annotation', return_value=None) as annotate:
+            self.assertTrue(importer.import_result(data, show_summary=False))
+        _, position, size = annotate.call_args.args
+        self.assertEqual(size, 3 * annotate.call_args_list[0].args[2])
+        self.assertAlmostEqual(position.y, -3 * 50)
         doc = importer.result_doc
         parts = [o for o in doc.Unplaced_parts.Group if hasattr(o, 'NestingPreviewName')]
         self.assertEqual(len(parts), 3)
         self.assertEqual(len(result_parts(doc)), 1)
         border = doc.Unplaced_border.Shape.BoundBox
+        self.assertAlmostEqual(border.YMax, -3 * (50 + 1.6 * 12))
         for obj in parts:
             self.assertAlmostEqual(obj.Shape.Volume, shape.Volume)
             box = obj.Shape.BoundBox
