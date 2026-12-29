@@ -1583,6 +1583,7 @@ class NestingProcessManager(object):
         self.result_timer = None
         self.wait_dialog = None
         self.input_path = self.result_path = self.session_path = self.cli_path = None
+        self.cli_version = None
         self.cancel_path = None
         self.job_id = None
         self.session_data = {}
@@ -1605,10 +1606,6 @@ class NestingProcessManager(object):
 
     def _module_directory(self):
         return os.path.abspath(os.path.dirname(__file__))
-
-    def _find_nesting_cli_executable(self):
-        from Nesting1stRuntime import find_executable
-        return find_executable()
 
     def _process_alive(self):
         return self.process is not None and self.process.poll() is None
@@ -1809,9 +1806,39 @@ class NestingProcessManager(object):
                 raise ValueError("Unexpected workbench result/cancellation paths")
             self._update_wait_message(input_data.get('config', {}))
             self.cancel_path = os.path.join(directory, expected_cancel)
-            self.cli_path = self._find_nesting_cli_executable()
-            if not self.cli_path:
+            # Keep version probes off the GUI thread. Do not clear the last
+            # result until a usable engine has been selected.
+            from Nesting1stAsync import BackgroundCall
+            from Nesting1stRuntime import find_engine
+            self.cli_path = self.cli_version = None
+            self._launch_task = BackgroundCall(find_engine)
+            self._launch_timer = QtCore.QTimer(getattr(self.panel, "form", None))
+            self._launch_timer.setInterval(20)
+            self._launch_timer.timeout.connect(self._poll_engine)
+            self._launch_task.start()
+            self._launch_timer.start()
+        except Exception as exc:
+            App.Console.PrintError(traceback.format_exc())
+            self._finish_failure(str(exc))
+            return False
+
+    def _poll_engine(self):
+        if self._finished or self._cancelled or self._launch_task is None:
+            return
+        outcome = self._launch_task.poll()
+        if outcome is None:
+            return
+        self._launch_timer.stop()
+        self._launch_task = None
+        engine, error = outcome
+        if error:
+            self._finish_failure(tr('nesting_cli_version_failed') + "\n" + error)
+            return
+        try:
+            if not engine:
                 raise RuntimeError(tr('nesting_cli_python_package_missing'))
+            self.cli_path, self.cli_version = engine
+            directory = self._module_directory()
             # Only remove this job's marker and the old root snapshot. The CLI
             # locks and clears results history when continuous mode starts.
             self._remove_cancel_marker()
@@ -1833,8 +1860,7 @@ class NestingProcessManager(object):
                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0),
                 discard=discard_process)
             self._launch_task.start()
-            self._launch_timer = QtCore.QTimer(getattr(self.panel, "form", None))
-            self._launch_timer.setInterval(20)
+            self._launch_timer.timeout.disconnect(self._poll_engine)
             self._launch_timer.timeout.connect(self._poll_launch)
             self._launch_timer.start()
         except Exception as exc:
@@ -1862,7 +1888,7 @@ class NestingProcessManager(object):
         self.result_timer.setInterval(250)
         self.result_timer.timeout.connect(self._check_result)
         self.result_timer.start()
-        App.Console.PrintMessage(tr('nesting_cli_started'))
+        App.Console.PrintMessage(tr('nesting_cli_started') % self.cli_version)
 
     def _failure_detail(self):
         try:

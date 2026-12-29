@@ -68,10 +68,24 @@ class GpuDiscovery:
         if self.cancelled:
             return
         try:
-            executable = self.panel._nesting_cli_executable()
-            if not executable:
-                raise RuntimeError(tr('failed_to_start_the_nesting_process'))
-            self.task = BackgroundCall(lambda cancelled: query_devices(executable, cancelled))
+            # Engine discovery now runs version probes. Keep those subprocesses
+            # in the same worker as the device query, with no GUI access.
+            from Nesting1stRuntime import find_engine
+            missing = str(tr('nesting_cli_python_package_missing'))
+            version_error = str(tr('nesting_cli_version_failed'))
+
+            def discover(cancelled):
+                try:
+                    engine = find_engine(cancelled)
+                except RuntimeError as exc:
+                    raise RuntimeError(version_error + "\n" + str(exc)) from exc
+                if cancelled.is_set():
+                    return []
+                if not engine:
+                    raise RuntimeError(missing)
+                return query_devices(engine[0], cancelled)
+
+            self.task = BackgroundCall(discover)
             self.task.start()
             self.timer.start()
         except Exception as exc:
