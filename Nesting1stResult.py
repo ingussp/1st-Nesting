@@ -28,6 +28,7 @@ import FreeCADGui as Gui
 
 from PySide import QtGui, QtCore
 
+from collections import Counter
 import json
 import math
 import os
@@ -1457,7 +1458,7 @@ class NestingResultImporter(object):
         return _safe_int(value)
 
     def _create_unplaced_group(self):
-        """Render every unplaced instance with the same geometry and packing as preview."""
+        """Show one selectable example per source row and count only missing copies."""
         from Nesting1stGrain import GrainPreparer
 
         unplaced = self.result_data.get("unplaced") or []
@@ -1471,10 +1472,11 @@ class NestingResultImporter(object):
         label_size = label_scale * font_size
         margin_y = label_scale * max(50.0, font_size * 2.0)
         rect_top = -margin_y - label_size * 1.6
+        # Count before importing geometry. Keep the full result for summaries and exports.
+        counts = Counter(self._unplaced_source_index(entry) for entry in unplaced)
         parts = []
-        # The CLI returns search order. Restore the input order for equal heights.
-        for position, entry in enumerate(sorted(unplaced, key=self._unplaced_source_index)):
-            idx = self._unplaced_source_index(entry)
+        captions = {}
+        for position, idx in enumerate(sorted(counts)):
             source = self._get_source_part(idx)
             placement = dict(unplaced_index=position, source_part_index=idx, instance_index=position)
             if source.get("shape_brep") or (self._get_source_type(source) == "3d"
@@ -1489,19 +1491,33 @@ class NestingResultImporter(object):
             obj = self.result_doc.getObject(self._result_object_name(placement))
             obj.addProperty("App::PropertyString", "NestingPreviewName", "1st Nesting")
             obj.NestingPreviewName = self._get_preview_object_name(source) or ""
+            obj.addProperty("App::PropertyInteger", "UnplacedCount", "1st Nesting")
+            obj.UnplacedCount = counts[idx]
+            obj.setEditorMode("UnplacedCount", 1)
+            captions[obj.Name] = "x %d" % counts[idx]
             parts.append(obj)
 
+        # On large sheets the summary font can be as tall as the small parts.
+        # Use a common caption size and reserve width even for narrow parts.
+        largest = max(max(o.Shape.BoundBox.XLength, o.Shape.BoundBox.YLength) for o in parts)
+        count_size = min(font_size, max(8.0, largest * 0.15))
+        caption_height = 2.0 * count_size
+        caption_sizes = {name: (len(text) * count_size, caption_height)
+                         for name, text in captions.items()}
         GrainPreparer.pack_grain_parts(self.result_doc.Name, [obj.Name for obj in parts],
-                                       target_x=gap, target_y=rect_top - gap)
-        rect_w = max(obj.Shape.BoundBox.XMax for obj in parts) + gap
-        rect_bottom = min(obj.Shape.BoundBox.YMin for obj in parts) - gap
+                                       target_x=gap, target_y=rect_top - gap,
+                                       caption_sizes=caption_sizes)
+        boxes = {obj.Name: obj.Shape.BoundBox for obj in parts}
+        rect_w = max(max(box.XMax, box.Center.x + caption_sizes[name][0] / 2)
+                     for name, box in boxes.items()) + gap
+        rect_bottom = min(box.YMin for box in boxes.values()) - caption_height - gap
 
         group = self.result_doc.addObject("App::DocumentObjectGroup", "Unplaced_parts")
         group.Label = tr('unplaced_parts')
         unplaced_color = (1.0, 0.0, 0.0)
 
         label = self._make_annotation(
-            tr('unplaced_parts_label') % len(parts),
+            tr('unplaced_parts_label') % len(unplaced),
             App.Vector(gap, -margin_y, 0),
             label_size,
         )
@@ -1537,6 +1553,19 @@ class NestingResultImporter(object):
 
         for obj in parts:
             group.addObject(obj)
+            box = boxes[obj.Name]
+            text = captions[obj.Name]
+            position = App.Vector(box.Center.x, box.YMin - 1.4 * count_size, 0)
+            caption = self._make_annotation(text, position, count_size)
+            if caption is None:
+                obj.Label = "%s (%s)" % (obj.Label, text)
+                continue
+            view = getattr(caption, "ViewObject", None)
+            if hasattr(view, "Justification"):
+                view.Justification = "Center"
+            if hasattr(view, "TextColor"):
+                view.TextColor = unplaced_color
+            group.addObject(caption)
 
         return group
 

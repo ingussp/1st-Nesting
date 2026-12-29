@@ -70,14 +70,18 @@ class PreviewTests(unittest.TestCase):
                 top = max(obj.Shape.Faces, key=lambda face: face.CenterOfMass.z)
                 self.assertEqual(len(top.Wires), 2)
 
-    def test_unplaced_copies_retain_solid_and_select_source_row(self):
+    def test_unplaced_copies_share_one_solid_and_select_source_row(self):
         shape = Part.makeBox(150, 40, 8).cut(Part.makeCylinder(5, 8, App.Vector(20, 20, 0)))
         source = dict(part_id='part_0', source_part_index=0, label='Board',
                       preview_object_name='Solid015', source_type='3d',
                       shape_brep=shape.exportBrepToString(), normalization_offset=[0, 0, 0],
                       points=rectangle(0, 0, 150, 40))
+        other = dict(source, part_id='part_1', source_part_index=1, preview_object_name='Solid016',
+                     shape_brep=Part.makeBox(8, 40, 8).exportBrepToString(),
+                     points=rectangle(0, 0, 8, 40))
         data = dict(sheets=[dict(width=200, height=60, sheet_instance_index=0)],
-                    sourceParts=[source], unplaced=[dict(source_part_index=0)] * 3,
+                    sourceParts=[source, other],
+                    unplaced=[dict(source_part_index=1)] + [dict(source_part_index=0)] * 1000,
                     placements=[dict(source_part_index=0, instance_index=0,
                                      sheet_instance_index=0, x=5, y=5)])
         table = QtGui.QTableWidget(2, 1)
@@ -89,24 +93,32 @@ class PreviewTests(unittest.TestCase):
         importer = NestingResultImporter(panel)
         with patch.object(importer, '_make_annotation', return_value=None) as annotate:
             self.assertTrue(importer.import_result(data, show_summary=False))
-        _, position, size = annotate.call_args.args
+        heading, position, size = annotate.call_args_list[-3].args
+        self.assertIn('1001', heading)
         self.assertEqual(size, 3 * annotate.call_args_list[0].args[2])
         self.assertAlmostEqual(position.y, -3 * 50)
         doc = importer.result_doc
         parts = [o for o in doc.Unplaced_parts.Group if hasattr(o, 'NestingPreviewName')]
-        self.assertEqual(len(parts), 3)
+        self.assertEqual([o.UnplacedCount for o in parts], [1000, 1])
+        self.assertEqual(len(importer.result_data['unplaced']), 1001)
+        self.assertAlmostEqual(parts[0].Shape.Volume, shape.Volume)
         self.assertEqual(len(result_parts(doc)), 1)
         border = doc.Unplaced_border.Shape.BoundBox
         self.assertAlmostEqual(border.YMax, -3 * (50 + 1.6 * 12))
-        for obj in parts:
-            self.assertAlmostEqual(obj.Shape.Volume, shape.Volume)
+        for obj, call in zip(parts, annotate.call_args_list[-2:]):
             box = obj.Shape.BoundBox
+            text, anchor, height = call.args
+            self.assertEqual(text, 'x %d' % obj.UnplacedCount)
+            self.assertAlmostEqual(anchor.x, box.Center.x)
+            self.assertTrue(border.YMin < anchor.y < box.YMin - height)
+            self.assertGreater(anchor.x - len(text) * height / 2, border.XMin)
+            self.assertLess(anchor.x + len(text) * height / 2, border.XMax)
             self.assertTrue(border.XMin < box.XMin < box.XMax < border.XMax)
             self.assertTrue(border.YMin < box.YMin < box.YMax < border.YMax < 0)
         for a, b in itertools.combinations(parts, 2):
             self.assertFalse(a.Shape.BoundBox.intersect(b.Shape.BoundBox))
         observer = NestingTaskPanel._SelectionObserver(panel)
-        observer.addSelection(doc.Name, parts[1].Name, 'Face1')
+        observer.addSelection(doc.Name, parts[0].Name, 'Face1')
         self.assertEqual([r.row() for r in table.selectionModel().selectedRows()], [1])
 
 

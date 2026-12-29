@@ -592,12 +592,14 @@ class GrainPreparer:
 
     # Arrange parts in height-sorted rows extending right and downward from the target anchor.
     @staticmethod
-    def pack_grain_parts(preview_doc_name, part_names, target_x=0.0, target_y=-5000.0, extra_pct=30.0, padding=4.0):
+    def pack_grain_parts(preview_doc_name, part_names, target_x=0.0, target_y=-5000.0,
+                         extra_pct=30.0, padding=4.0, caption_sizes=None):
         """
         Pack parts in height-sorted rows anchored at target_x and target_y.
 
         Rows extend toward +X and -Y. An area-based target width expands
         on overflow; the final layout is not guaranteed to be square.
+        Optional (width, height) pairs by name reserve space below each part.
         """
         try:
             if preview_doc_name not in App.listDocuments():
@@ -634,6 +636,11 @@ class GrainPreparer:
                 bb = App.BoundBox()
                 for member in objects:
                     bb.add(member.Shape.BoundBox)
+                if caption_sizes and name in caption_sizes:
+                    width, height = caption_sizes[name]
+                    cx, bottom = bb.Center.x, bb.YMin - height
+                    bb.add(App.Vector(cx - width / 2, bottom, bb.ZMin))
+                    bb.add(App.Vector(cx + width / 2, bottom, bb.ZMin))
                 w = max(0.0, bb.XMax - bb.XMin)
                 h = max(0.0, bb.YMax - bb.YMin)
                 area = w * h
