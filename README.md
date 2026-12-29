@@ -75,9 +75,14 @@ folder under its platform name:
 | Linux ARM64 | `clinesting-linux-aarch64.tar.gz` | `clinesting` |
 | macOS Universal 2 | `clinesting-macos-universal2.tar.gz` | `clinesting` |
 
-On Linux and macOS, make the file executable with `chmod +x clinesting`. The
-workbench looks in its own folder for the engine when the `clinesting` Python
-package is not installed.
+On Linux and macOS, make the file executable with `chmod +x clinesting`.
+
+Starting with workbench 1.08, **Run nesting** checks both the workbench folder
+and the `clinesting` Python package. It runs `--version` on each available
+engine, compares the numeric version components and uses the newest working
+copy. The workbench copy wins ties. FreeCAD reports the selected version in
+the console when the process starts. If neither copy reports a valid version,
+the workbench keeps the previous result and shows an error.
 
 **Option 2 — install the `clinesting` Python package** into FreeCAD's bundled
 Python:
