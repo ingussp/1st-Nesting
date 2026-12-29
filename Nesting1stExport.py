@@ -523,6 +523,35 @@ def _polygons_same_2d(poly_a, poly_b, tolerance=1e-6):
     return False
 
 
+def _straight_panel_cap(shape, flat_faces):
+    """Return a single XY profile only if its full extrusion matches the solid."""
+    import Part
+    if len(flat_faces) != 2 or len(shape.Solids) != 1:
+        return None
+    bounds = shape.BoundBox
+    thickness = bounds.ZLength
+    volume = shape.Volume
+    tolerance = max(1e-6, abs(volume) * 1e-9)
+    if volume <= tolerance or any(abs(f.Area * thickness - volume) > tolerance
+                                  for f in flat_faces):
+        return None
+
+    # Fusing coincident thin copies of opposite STEP faces can return an
+    # empty compound, especially for full circles with different seams.
+    # Equal areas alone are insufficient (e.g. a sheared extrusion).
+    cap = min(flat_faces, key=lambda f: f.BoundBox.ZMin).copy()
+    try:
+        prism = cap.extrude(App.Vector(0, 0, thickness))
+        overlap = shape.common(prism)
+        if (not overlap.isValid() or abs(overlap.Volume - volume) > tolerance
+                or abs(prism.Volume - volume) > tolerance):
+            return None
+    except Part.OCCError:
+        return None
+    cap.translate(App.Vector(0, 0, -cap.BoundBox.ZMin))
+    return cap
+
+
 # Extract all candidate closed-wire polygons from a preview object, rotated into
 # on-screen orientation but not yet normalized/translated.
 def _extract_part_candidate_wires(obj, deflection=0.01, native_wires=None):
@@ -537,7 +566,10 @@ def _extract_part_candidate_wires(obj, deflection=0.01, native_wires=None):
     if shape.isNull() or not shape.isValid():
         raise ValueError("The part has no valid shape")
     flat_faces = [f for f in shape.Faces if f.BoundBox.ZLength < 1e-7]
-    if shape.Solids:
+    straight_cap = _straight_panel_cap(shape, flat_faces)
+    if straight_cap is not None:
+        wires = straight_cap.Wires
+    elif shape.Solids:
         if not flat_faces:
             raise ValueError("Align the part with the XY plane before nesting")
         # Combine horizontal faces: pocket floors and the opposite panel face
