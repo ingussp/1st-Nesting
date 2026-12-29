@@ -7,6 +7,8 @@ from unittest.mock import patch
 from freecad_bridges import App, Part, QtGui, rectangle
 from PySide import QtCore
 from Nesting1stGui import NestingTaskPanel
+from Nesting1stExport import (_extract_part_contours, _straight_panel_cap,
+                              current_selected_holes, remember_hole_selection)
 from Nesting1stPreviewDoc import PreviewDocManager
 from Nesting1stRelayout import NestingRelayoutManager
 from Nesting1stResult import NestingResultImporter
@@ -17,6 +19,40 @@ class PreviewTests(unittest.TestCase):
     def tearDown(self):
         for name in list(App.listDocuments()):
             App.closeDocument(name)
+
+    def test_ring_with_offset_bore_preserves_both_through_holes(self):
+        doc = App.newDocument()
+        obj = doc.addObject('Part::Feature', 'Ring')
+        ring = Part.makeCylinder(75, 10).cut(Part.makeCylinder(62.5, 10))
+        obj.Shape = ring.cut(Part.makeCylinder(2.5, 10, App.Vector(-68.75, 0, 0)))
+        obj.Placement = App.Placement(App.Vector(75, 125, 0), App.Rotation(App.Vector(0, 0, 1), 17))
+        caps = [face for face in obj.Shape.Faces if face.BoundBox.ZLength < 1e-7]
+        self.assertIsNotNone(_straight_panel_cap(obj.Shape, caps))
+        _, holes, contours = _extract_part_contours(obj)
+        self.assertEqual(len(holes), 2)
+        for contour, diameter in zip(contours, (150, 125, 5)):
+            x0, y0, x1, y1 = contour['bbox']
+            self.assertAlmostEqual(x1 - x0, diameter, delta=0.03)
+            self.assertAlmostEqual(y1 - y0, diameter, delta=0.03)
+        panel = SimpleNamespace(_part_holes={})
+        remember_hole_selection(panel, obj, holes[:1])
+        self.assertEqual(current_selected_holes(panel, obj), holes[:1])
+
+    def test_blind_bore_is_not_an_open_hole(self):
+        solid = Part.makeBox(100, 80, 10).cut(Part.makeCylinder(8, 6, App.Vector(30, 30, 4)))
+        self.assertEqual(_extract_part_contours(SimpleNamespace(Shape=solid))[1], [])
+
+    def test_equal_area_caps_do_not_prove_a_straight_extrusion(self):
+        base = Part.Face(Part.makePolygon([App.Vector(x, y, 0)
+                                          for x, y in rectangle(0, 0, 30, 20) + [[0, 0]]]))
+        solid = base.extrude(App.Vector(5, 0, 10))
+        caps = [face for face in solid.Faces if face.BoundBox.ZLength < 1e-7]
+        self.assertIsNone(_straight_panel_cap(solid, caps))
+
+    def test_separate_solids_still_fail_containment(self):
+        solid = Part.makeCompound([Part.makeBox(10, 10, 5), Part.makeBox(5, 5, 5, App.Vector(25, 0, 0))])
+        with self.assertRaises(ValueError):
+            _extract_part_contours(SimpleNamespace(Shape=solid))
 
     def test_alignment_preserves_existing_rotation_and_drilled_side(self):
         doc = App.newDocument()
