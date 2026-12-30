@@ -624,5 +624,12 @@
   "fill_direction": "Направление размещения",
   "fill_direction_narrow_to_wide": "От узкой стороны к широкой",
   "fill_direction_wide_to_narrow": "От широкой стороны к узкой",
-  "select_all": "Выбрать все"
+  "select_all": "Выбрать все",
+  "svg.placed": "Размещено / всего деталей",
+  "svg.utilisation": "Использование листа",
+  "svg.occupied_area": "Занятая площадь",
+  "svg.sheet_area": "Площадь листа",
+  "svg.reusable_offcut": "Цельный остаток",
+  "svg.sheet_margin": "Отступ от края листа",
+  "svg.part_spacing": "Расстояние между деталями"
 }

@@ -624,5 +624,12 @@
   "fill_direction": "Sijoittelusuunta",
   "fill_direction_narrow_to_wide": "Kapeasta leveään",
   "fill_direction_wide_to_narrow": "Leveästä kapeaan",
-  "select_all": "Valitse kaikki"
+  "select_all": "Valitse kaikki",
+  "svg.placed": "Sijoitettu / yhteensä kappaletta",
+  "svg.utilisation": "Levyn käyttö",
+  "svg.occupied_area": "Käytetty pinta-ala",
+  "svg.sheet_area": "Levyn pinta-ala",
+  "svg.reusable_offcut": "Yhtenäinen jäännöspala",
+  "svg.sheet_margin": "Marginaali",
+  "svg.part_spacing": "Osien väli"
 }

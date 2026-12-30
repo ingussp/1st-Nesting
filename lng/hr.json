@@ -624,5 +624,12 @@
   "fill_direction": "Smjer raspoređivanja",
   "fill_direction_narrow_to_wide": "Od uže prema široj strani",
   "fill_direction_wide_to_narrow": "Od šire prema užoj strani",
-  "select_all": "Odaberite sve"
+  "select_all": "Odaberite sve",
+  "svg.placed": "Postavljeno / ukupno dijelova",
+  "svg.utilisation": "Iskorištenje ploče",
+  "svg.occupied_area": "Zauzeta površina",
+  "svg.sheet_area": "Površina ploče",
+  "svg.reusable_offcut": "Ostatak u jednom komadu",
+  "svg.sheet_margin": "Margina",
+  "svg.part_spacing": "Razmak dijelova"
 }

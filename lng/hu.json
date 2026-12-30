@@ -624,5 +624,12 @@
   "fill_direction": "Elhelyezés iránya",
   "fill_direction_narrow_to_wide": "Keskenytől a széles felé",
   "fill_direction_wide_to_narrow": "Szélestől a keskeny felé",
-  "select_all": "Válassza ki az összeset"
+  "select_all": "Válassza ki az összeset",
+  "svg.placed": "Elhelyezve / összesen alkatrész",
+  "svg.utilisation": "Tábla kihasználtság",
+  "svg.occupied_area": "Foglalt terület",
+  "svg.sheet_area": "Tábla területe",
+  "svg.reusable_offcut": "Egybefüggő maradék",
+  "svg.sheet_margin": "Margó",
+  "svg.part_spacing": "Alkatrészek távolsága"
 }

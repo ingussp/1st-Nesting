@@ -624,5 +624,12 @@
   "fill_direction": "Směr rozmístění",
   "fill_direction_narrow_to_wide": "Od užší k širší straně",
   "fill_direction_wide_to_narrow": "Od širší k užší straně",
-  "select_all": "Vyberte vše"
+  "select_all": "Vyberte vše",
+  "svg.placed": "Umístěno / celkem dílů",
+  "svg.utilisation": "Využití desky",
+  "svg.occupied_area": "Obsazená plocha",
+  "svg.sheet_area": "Plocha desky",
+  "svg.reusable_offcut": "Jednodílný odřezek",
+  "svg.sheet_margin": "Okraj",
+  "svg.part_spacing": "Rozestup dílů"
 }

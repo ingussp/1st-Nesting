@@ -624,5 +624,12 @@
   "fill_direction": "Fill direction",
   "fill_direction_narrow_to_wide": "Narrow to wide",
   "fill_direction_wide_to_narrow": "Wide to narrow",
-  "select_all": "Select all"
+  "select_all": "Select all",
+  "svg.placed": "Placed / total parts",
+  "svg.utilisation": "Sheet utilisation",
+  "svg.occupied_area": "Occupied area",
+  "svg.sheet_area": "Sheet area",
+  "svg.reusable_offcut": "Single-piece offcut",
+  "svg.sheet_margin": "Sheet Margin",
+  "svg.part_spacing": "Part Spacing"
 }

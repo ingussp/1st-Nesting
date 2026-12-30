@@ -624,5 +624,12 @@
   "fill_direction": "Direzione di disposizione",
   "fill_direction_narrow_to_wide": "Dal lato stretto al lato largo",
   "fill_direction_wide_to_narrow": "Dal lato largo al lato stretto",
-  "select_all": "Seleziona tutto"
+  "select_all": "Seleziona tutto",
+  "svg.placed": "Posizionati / parti totali",
+  "svg.utilisation": "Utilizzo lamiera",
+  "svg.occupied_area": "Area occupata",
+  "svg.sheet_area": "Area lamiera",
+  "svg.reusable_offcut": "Sfrido in un unico pezzo",
+  "svg.sheet_margin": "Margine del foglio",
+  "svg.part_spacing": "Distanza tra parti"
 }

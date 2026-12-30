@@ -624,5 +624,12 @@
   "fill_direction": "Placeringsriktning",
   "fill_direction_narrow_to_wide": "Från smalt till brett",
   "fill_direction_wide_to_narrow": "Från brett till smalt",
-  "select_all": "Välj alla"
+  "select_all": "Välj alla",
+  "svg.placed": "Placerade / totalt delar",
+  "svg.utilisation": "Skivutnyttjande",
+  "svg.occupied_area": "Upptagen yta",
+  "svg.sheet_area": "Skivarea",
+  "svg.reusable_offcut": "Restbit i ett stycke",
+  "svg.sheet_margin": "Marginal",
+  "svg.part_spacing": "Delavstånd"
 }

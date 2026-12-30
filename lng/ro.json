@@ -624,5 +624,12 @@
   "fill_direction": "Direcția de așezare",
   "fill_direction_narrow_to_wide": "De la îngust la lat",
   "fill_direction_wide_to_narrow": "De la lat la îngust",
-  "select_all": "Selectați toate"
+  "select_all": "Selectați toate",
+  "svg.placed": "Amplasate / total piese",
+  "svg.utilisation": "Utilizare placă",
+  "svg.occupied_area": "Suprafață ocupată",
+  "svg.sheet_area": "Suprafață placă",
+  "svg.reusable_offcut": "Rest dintr-o singură bucată",
+  "svg.sheet_margin": "Marginea plăcii",
+  "svg.part_spacing": "Distanța dintre piese"
 }

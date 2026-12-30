@@ -624,5 +624,12 @@
   "fill_direction": "Paigutamise suund",
   "fill_direction_narrow_to_wide": "Kitsamast laiemasse",
   "fill_direction_wide_to_narrow": "Laiemast kitsamasse",
-  "select_all": "Valige kõik"
+  "select_all": "Valige kõik",
+  "svg.placed": "Paigutatud / kokku osad",
+  "svg.utilisation": "Plaadi kasutus",
+  "svg.occupied_area": "Hõivatud pindala",
+  "svg.sheet_area": "Plaadi pindala",
+  "svg.reusable_offcut": "Ühes tükis jääk",
+  "svg.sheet_margin": "Veeris",
+  "svg.part_spacing": "Detailide vahe"
 }

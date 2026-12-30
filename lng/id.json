@@ -624,5 +624,12 @@
   "fill_direction": "Arah penempatan",
   "fill_direction_narrow_to_wide": "Dari sempit ke lebar",
   "fill_direction_wide_to_narrow": "Dari lebar ke sempit",
-  "select_all": "Pilih semua"
+  "select_all": "Pilih semua",
+  "svg.placed": "Ditempatkan / total bagian",
+  "svg.utilisation": "Pemanfaatan lembar",
+  "svg.occupied_area": "Luas terpakai",
+  "svg.sheet_area": "Luas lembar",
+  "svg.reusable_offcut": "Sisa satu bagian utuh",
+  "svg.sheet_margin": "Margin Lembaran",
+  "svg.part_spacing": "Jarak Komponen"
 }

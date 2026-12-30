@@ -624,5 +624,12 @@
   "fill_direction": "اتجاه الترتيب",
   "fill_direction_narrow_to_wide": "من الأضيق إلى الأوسع",
   "fill_direction_wide_to_narrow": "من الأوسع إلى الأضيق",
-  "select_all": "حدد الكل"
+  "select_all": "حدد الكل",
+  "svg.placed": "الأجزاء الموضوعة / الإجمالي",
+  "svg.utilisation": "استخدام اللوح",
+  "svg.occupied_area": "المساحة المشغولة",
+  "svg.sheet_area": "مساحة اللوح",
+  "svg.reusable_offcut": "قصاصة من قطعة واحدة",
+  "svg.sheet_margin": "الهامش",
+  "svg.part_spacing": "تباعد الأجزاء"
 }

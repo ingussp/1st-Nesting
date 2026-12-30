@@ -624,5 +624,12 @@
   "fill_direction": "Самти ҷойгиркунӣ",
   "fill_direction_narrow_to_wide": "Аз тарафи танг ба васеъ",
   "fill_direction_wide_to_narrow": "Аз тарафи васеъ ба танг",
-  "select_all": "Ҳамаро интихоб кунед"
+  "select_all": "Ҳамаро интихоб кунед",
+  "svg.placed": "Ҷойгиршуда / ҳамагӣ қисмҳо",
+  "svg.utilisation": "Истифодаи варақ",
+  "svg.occupied_area": "Масоҳати ишғолшуда",
+  "svg.sheet_area": "Масоҳати варақ",
+  "svg.reusable_offcut": "Боқимондаи якпорча",
+  "svg.sheet_margin": "Ҳошия",
+  "svg.part_spacing": "Фосилаи қисмҳо"
 }

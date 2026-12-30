@@ -624,5 +624,12 @@
   "fill_direction": "ทิศทางการจัดวาง",
   "fill_direction_narrow_to_wide": "จากด้านแคบไปด้านกว้าง",
   "fill_direction_wide_to_narrow": "จากด้านกว้างไปด้านแคบ",
-  "select_all": "เลือกทั้งหมด"
+  "select_all": "เลือกทั้งหมด",
+  "svg.placed": "วางแล้ว / ชิ้นส่วนทั้งหมด",
+  "svg.utilisation": "การใช้แผ่น",
+  "svg.occupied_area": "พื้นที่ที่ใช้",
+  "svg.sheet_area": "พื้นที่แผ่น",
+  "svg.reusable_offcut": "เศษวัสดุชิ้นเดียว",
+  "svg.sheet_margin": "ระยะขอบแผ่น",
+  "svg.part_spacing": "ระยะห่างชิ้นงาน"
 }

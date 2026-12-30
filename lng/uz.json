@@ -624,5 +624,12 @@
   "fill_direction": "Joylashtirish yo‘nalishi",
   "fill_direction_narrow_to_wide": "Tor tomondan keng tomonga",
   "fill_direction_wide_to_narrow": "Keng tomondan tor tomonga",
-  "select_all": "Hammasini tanlang"
+  "select_all": "Hammasini tanlang",
+  "svg.placed": "Joylashtirilgan / jami qismlar",
+  "svg.utilisation": "Varaqdan foydalanish",
+  "svg.occupied_area": "Egallangan maydon",
+  "svg.sheet_area": "Varaq yuzasi",
+  "svg.reusable_offcut": "Yaxlit qoldiq",
+  "svg.sheet_margin": "Chegara",
+  "svg.part_spacing": "Qismlar oralig‘i"
 }

@@ -624,5 +624,12 @@
   "fill_direction": "Treo leagan amach",
   "fill_direction_narrow_to_wide": "Ó chúng go leathan",
   "fill_direction_wide_to_narrow": "Ó leathan go cúng",
-  "select_all": "Roghnaigh go léir"
+  "select_all": "Roghnaigh go léir",
+  "svg.placed": "Curtha / iomlán na gcodanna",
+  "svg.utilisation": "Úsáid leatháin",
+  "svg.occupied_area": "Achar áitithe",
+  "svg.sheet_area": "Achar leatháin",
+  "svg.reusable_offcut": "Fuíoll in aon phíosa",
+  "svg.sheet_margin": "Imeall",
+  "svg.part_spacing": "Spásáil páirteanna"
 }

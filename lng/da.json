@@ -624,5 +624,12 @@
   "fill_direction": "Placeringsretning",
   "fill_direction_narrow_to_wide": "Fra smal til bred",
   "fill_direction_wide_to_narrow": "Fra bred til smal",
-  "select_all": "Vælg alle"
+  "select_all": "Vælg alle",
+  "svg.placed": "Placeret / i alt dele",
+  "svg.utilisation": "Pladeudnyttelse",
+  "svg.occupied_area": "Optaget areal",
+  "svg.sheet_area": "Pladeareal",
+  "svg.reusable_offcut": "Reststykke i ét stykke",
+  "svg.sheet_margin": "Margen",
+  "svg.part_spacing": "Afstand mellem dele"
 }

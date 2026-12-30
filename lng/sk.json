@@ -624,5 +624,12 @@
   "fill_direction": "Smer rozmiestnenia",
   "fill_direction_narrow_to_wide": "Od užšej k širšej strane",
   "fill_direction_wide_to_narrow": "Od širšej k užšej strane",
-  "select_all": "Vybrať všetko"
+  "select_all": "Vybrať všetko",
+  "svg.placed": "Umiestnené / celkom dielov",
+  "svg.utilisation": "Využitie dosky",
+  "svg.occupied_area": "Obsadená plocha",
+  "svg.sheet_area": "Plocha dosky",
+  "svg.reusable_offcut": "Jednodielny odrezok",
+  "svg.sheet_margin": "Okraj",
+  "svg.part_spacing": "Rozstup dielov"
 }

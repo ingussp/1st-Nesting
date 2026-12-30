@@ -624,5 +624,12 @@
   "fill_direction": "Yerleştirme yönü",
   "fill_direction_narrow_to_wide": "Dar taraftan geniş tarafa",
   "fill_direction_wide_to_narrow": "Geniş taraftan dar tarafa",
-  "select_all": "Tümünü seç"
+  "select_all": "Tümünü seç",
+  "svg.placed": "Yerleştirilen / toplam parça",
+  "svg.utilisation": "Levha kullanımı",
+  "svg.occupied_area": "Kaplanan alan",
+  "svg.sheet_area": "Levha alanı",
+  "svg.reusable_offcut": "Tek parça artık",
+  "svg.sheet_margin": "Kenar boşluğu",
+  "svg.part_spacing": "Parça aralığı"
 }

@@ -624,5 +624,12 @@
   "fill_direction": "ترتیب کی سمت",
   "fill_direction_narrow_to_wide": "تنگ سے چوڑی طرف",
   "fill_direction_wide_to_narrow": "چوڑی سے تنگ طرف",
-  "select_all": "سبھی کو منتخب کریں۔"
+  "select_all": "سبھی کو منتخب کریں۔",
+  "svg.placed": "رکھے گئے / کل پرزے",
+  "svg.utilisation": "شیٹ کا استعمال",
+  "svg.occupied_area": "استعمال شدہ رقبہ",
+  "svg.sheet_area": "شیٹ کا رقبہ",
+  "svg.reusable_offcut": "ایک ٹکڑے میں بچا ہوا مواد",
+  "svg.sheet_margin": "حاشیہ",
+  "svg.part_spacing": "حصوں کا فاصلہ"
 }

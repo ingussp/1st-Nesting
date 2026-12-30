@@ -624,5 +624,12 @@
   "fill_direction": "Izvietošanas virziens",
   "fill_direction_narrow_to_wide": "No šaurākās uz platāko pusi",
   "fill_direction_wide_to_narrow": "No platākās uz šaurāko pusi",
-  "select_all": "Atlasīt visu"
+  "select_all": "Atlasīt visu",
+  "svg.placed": "Izvietotās / kopā detaļas",
+  "svg.utilisation": "Loksnes izmantojums",
+  "svg.occupied_area": "Aizņemtais laukums",
+  "svg.sheet_area": "Loksnes laukums",
+  "svg.reusable_offcut": "Viena gabala izmantojamās loksnes atgriezuma laukums",
+  "svg.sheet_margin": "Loksnes malas atkāpe",
+  "svg.part_spacing": "Atstarpe starp detaļām"
 }

@@ -624,5 +624,12 @@
   "fill_direction": "Direksiyon ng pag-aayos",
   "fill_direction_narrow_to_wide": "Mula makitid patungo sa malapad",
   "fill_direction_wide_to_narrow": "Mula malapad patungo sa makitid",
-  "select_all": "Piliin lahat"
+  "select_all": "Piliin lahat",
+  "svg.placed": "Nailagay / kabuuang bahagi",
+  "svg.utilisation": "Paggamit ng sheet",
+  "svg.occupied_area": "Nagamit na lawak",
+  "svg.sheet_area": "Lawak ng sheet",
+  "svg.reusable_offcut": "Isang buong tirang piraso",
+  "svg.sheet_margin": "Margin",
+  "svg.part_spacing": "Agwat ng mga bahagi"
 }

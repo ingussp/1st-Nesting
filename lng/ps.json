@@ -624,5 +624,12 @@
   "fill_direction": "د ځای پر ځای کولو لوری",
   "fill_direction_narrow_to_wide": "له تنګې خوا څخه پراخې خوا ته",
   "fill_direction_wide_to_narrow": "له پراخې خوا څخه تنګې خوا ته",
-  "select_all": "ټول وټاکئ"
+  "select_all": "ټول وټاکئ",
+  "svg.placed": "ځای پر ځای شوي / ټولې برخې",
+  "svg.utilisation": "د پاڼې کارول",
+  "svg.occupied_area": "نیول شوې ساحه",
+  "svg.sheet_area": "د پاڼې مساحت",
+  "svg.reusable_offcut": "په یوه ټوټه کې پاتې مواد",
+  "svg.sheet_margin": "حاشیه",
+  "svg.part_spacing": "د برخو واټن"
 }

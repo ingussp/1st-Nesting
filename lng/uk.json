@@ -624,5 +624,12 @@
   "fill_direction": "Напрямок розміщення",
   "fill_direction_narrow_to_wide": "Від вузького боку до широкого",
   "fill_direction_wide_to_narrow": "Від широкого боку до вузького",
-  "select_all": "Вибрати все"
+  "select_all": "Вибрати все",
+  "svg.placed": "Розміщено / всього деталей",
+  "svg.utilisation": "Використання листа",
+  "svg.occupied_area": "Зайнята площа",
+  "svg.sheet_area": "Площа листа",
+  "svg.reusable_offcut": "Цілісний залишок",
+  "svg.sheet_margin": "Відступ",
+  "svg.part_spacing": "Відстань між деталями"
 }

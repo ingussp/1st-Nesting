@@ -624,5 +624,12 @@
   "fill_direction": "배치 방향",
   "fill_direction_narrow_to_wide": "좁은 쪽에서 넓은 쪽으로",
   "fill_direction_wide_to_narrow": "넓은 쪽에서 좁은 쪽으로",
-  "select_all": "모두 선택"
+  "select_all": "모두 선택",
+  "svg.placed": "배치됨 / 전체 부품",
+  "svg.utilisation": "시트 사용률",
+  "svg.occupied_area": "사용 면적",
+  "svg.sheet_area": "시트 면적",
+  "svg.reusable_offcut": "하나로 연결된 잔재",
+  "svg.sheet_margin": "여백",
+  "svg.part_spacing": "부품 간격"
 }

@@ -624,5 +624,12 @@
   "fill_direction": "Plaatsingsrichting",
   "fill_direction_narrow_to_wide": "Van smal naar breed",
   "fill_direction_wide_to_narrow": "Van breed naar smal",
-  "select_all": "Selecteer alles"
+  "select_all": "Selecteer alles",
+  "svg.placed": "Geplaatst / totaal onderdelen",
+  "svg.utilisation": "Plaatbenutting",
+  "svg.occupied_area": "Gebruikt oppervlak",
+  "svg.sheet_area": "Plaatoppervlak",
+  "svg.reusable_offcut": "Aaneengesloten reststuk",
+  "svg.sheet_margin": "Plaatmarge",
+  "svg.part_spacing": "Onderdeelafstand"
 }

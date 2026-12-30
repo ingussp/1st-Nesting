@@ -624,5 +624,12 @@
   "fill_direction": "Direzzjoni tat-tqegħid",
   "fill_direction_narrow_to_wide": "Mill-parti dejqa għall-wiesgħa",
   "fill_direction_wide_to_narrow": "Mill-parti wiesgħa għad-dejqa",
-  "select_all": "Agħżel kollha"
+  "select_all": "Agħżel kollha",
+  "svg.placed": "Imqiegħda / total ta' partijiet",
+  "svg.utilisation": "Użu tal-folja",
+  "svg.occupied_area": "Erja okkupata",
+  "svg.sheet_area": "Erja tal-folja",
+  "svg.reusable_offcut": "Fdal f’biċċa waħda",
+  "svg.sheet_margin": "Marġni",
+  "svg.part_spacing": "Spazju bejn il-partijiet"
 }

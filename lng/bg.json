@@ -624,5 +624,12 @@
   "fill_direction": "Посока на подреждане",
   "fill_direction_narrow_to_wide": "От тясната към широката страна",
   "fill_direction_wide_to_narrow": "От широката към тясната страна",
-  "select_all": "Изберете всички"
+  "select_all": "Изберете всички",
+  "svg.placed": "Поставени / общо части",
+  "svg.utilisation": "Използване на плочата",
+  "svg.occupied_area": "Заета площ",
+  "svg.sheet_area": "Площ на плочата",
+  "svg.reusable_offcut": "Едноцелен остатък",
+  "svg.sheet_margin": "Поле",
+  "svg.part_spacing": "Разстояние между детайлите"
 }

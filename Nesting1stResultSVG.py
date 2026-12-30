@@ -1,7 +1,5 @@
 """Standalone, coloured SVG reports from the successfully imported nesting result."""
 import colorsys
-from html import escape
-import json
 import math
 from pathlib import Path
 
@@ -29,143 +27,128 @@ def _transform(points, placement):
     return [[x+c*px-s*py,y+s*px+c*py] for px,py in _ring(points)]
 
 
-def _path(outer, holes):
-    return ' '.join('M '+' L '.join('%.6f,%.6f' % tuple(p) for p in ring)+' Z'
-                    for ring in [outer]+holes)
-
-
 def _colour(index):
     rgb = colorsys.hsv_to_rgb((.08+index*.618033988749895)%1, .48, .92)
     return '#'+''.join('%02x' % round(v*255) for v in rgb)
 
 
-def render_result_svg(data, translate):
-    """Render normalized placements; group proxies must already be expanded.
+def _source_thickness(source, shapes):
+    """The importer caches the original shape before the placement rotation."""
+    if source.get('thickness'):
+        return float(source['thickness'])
+    if source.get('source_type') in ('dxf', 'svg', '2d'):
+        return None
+    shape = shapes.get(source.get('part_id', source.get('preview_object_name')))
+    if shape is None:
+        return None
+    depths = [s.BoundBox.ZLength for s in shape.Solids if s.BoundBox.ZLength > .001]
+    if depths and max(depths)-min(depths) <= .001:
+        return depths[0]
+    return None
 
-    Contours keep their millimetre coordinates inside uniform SVG transforms.
-    Areas exclude selected holes and use actual member contours, not envelopes.
-    """
-    from Nesting1stReusableOffcut import offcut_text, reusable_offcut
-    offcut = reusable_offcut(data)
-    sources = {str(p['source_part_index']): p for p in data.get('sourceParts',[])}
-    sheet_parts = {}
-    count = 0
-    for placement in data.get('placements',[]):
-        if not placement.get('placed',True):
-            continue
-        source = sources.get(str(placement.get('source_part_index')), {})
-        outer = _ring(placement['absolute_points']) if placement.get('absolute_points') else \
-                _transform(source.get('points',placement.get('points',[])),placement)
-        holes = [_ring(h) for h in placement['absolute_holes']] if 'absolute_holes' in placement else \
-                [_transform(h,placement) for h in source.get('holes',[])]
-        count += 1
-        part = dict(number=count, outer=outer, holes=holes, placement=placement,
-                    label=source.get('label') or source.get('preview_object_name') or str(placement.get('id',count)),
-                    colour=_colour(count-1), area=_shape_area(outer,holes))
-        sheet_parts.setdefault(int(placement.get('sheet_instance_index',0)),[]).append(part)
+
+def _stock_info(sheet, materials):
+    """CLI sheets refer to their source by exported name, including repeats."""
+    meta = sheet.get('_ip_nesting') or {}
+    name = sheet.get('source')
+    candidates = [m for m in materials if name and m.get('label') == name]
+    if not candidates and len(materials) == 1:
+        candidates = materials
+    stock = candidates[0] if len(candidates) == 1 else {}
+    return dict(name=meta.get('label') or sheet.get('label') or stock.get('label') or name or '',
+                grain=meta.get('grain') or sheet.get('grain') or stock.get('grain'))
+
+
+def render_result_svg(data, translate, *, units=None, session=None, shapes=None):
+    """Read the importer's sheet-local geometry after expanding texture groups."""
+    from Nesting1stReusableOffcut import reusable_offcut
+    from Nesting1stSVGReport import Report
+
+    session = session or {}
+    shapes = shapes or {}
+    sources = {}
+    for part in data.get('sourceParts', []):
+        key = str(part['source_part_index'])
+        sources[key] = dict(name=part.get('label') or part.get('preview_object_name') or part.get('part_id'),
+                            points=_ring(part['points']) if part.get('points') else [],
+                            thickness=_source_thickness(part, shapes),
+                            holes=part.get('holes') or [])
+
+    def source_for(item):
+        meta = item.get('_ip_nesting') or {}
+        key = str(item.get('source_part_index', meta.get('source_part_index', item.get('source', item.get('id')))))
+        source = sources.setdefault(key, dict(points=[], holes=[]))
+        if not source.get('name'):
+            source['name'] = meta.get('label') or item.get('label') or item.get('id') or key
+        return key, source
+
     sheets = []
-    for index, sheet in enumerate(data.get('sheets',[])):
+    by_index = {}
+    for index, sheet in enumerate(data.get('sheets', [])):
         outer = sheet.get('outer') or sheet.get('points')
         if not outer:
             w,h = float(sheet.get('width',0)),float(sheet.get('height',0))
             outer = [[0,0],[w,0],[w,h],[0,h]]
-        outer = _ring(outer)
-        holes = [_ring(h) for h in sheet.get('holes',[]) or []]
-        area = _shape_area(outer,holes)
-        if area <= 0:
-            raise ValueError('Invalid sheet area')
-        parts = sheet_parts.get(int(sheet.get('sheet_instance_index',index)),[])
-        sheets.append(dict(index=index, sheet=sheet, outer=outer, holes=holes,
-                           area=area, parts=parts, used=sum(p['area'] for p in parts)))
-    if not sheets or sum(len(sheet['parts']) for sheet in sheets) != count:
-        raise ValueError('Result placements do not match sheets')
-    unplaced = data.get('unplaced',[]) or []
-    used_sheets = [sheet for sheet in sheets if sheet['parts']]
-    total_area = sum(sheet['area'] for sheet in used_sheets)
-    total_used = sum(sheet['used'] for sheet in used_sheets)
-    utilisation = 100*total_used/total_area if total_area else 0
-    unit = str(data.get('units','mm'))
-    area_unit = unit+'²'
-    def tr(key,*values):
-        text = str(translate(key))
-        return text % values if values else text
-    def text(x,y,value,size=16,attributes=''):
-        return '<text x="%.3f" y="%.3f" font-size="%s" %s>%s</text>' % (x,y,size,attributes,escape(str(value)))
-    content = [text(40,44,tr('result_info'),28),
-               text(40,77,tr('nesting_completed_partially' if unplaced else 'nesting_completed')),
-               text(40,110,tr('result_info_placed_total',count,count+len(unplaced))),
-               text(640,110,tr('result_info_sheets',len(used_sheets))),
-               text(40,138,tr('result_info_utilisation',utilisation)),
-               text(640,138,tr('result_info_waste',100-utilisation)),
-               text(40,166,tr('result_info_sheet_area',total_area,area_unit)),
-               text(640,166,tr('unplaced_parts_label',len(unplaced))),
-               text(40,194,offcut_text(data,translate))]
-    y = 224
-    identifiers = [str(data.get(key,'')) for key in ('job_id','created_at') if data.get(key)]
-    if identifiers:
-        content.append(text(40,y,' · '.join(identifiers),12))
-        y += 26
-    for sheet in sheets:
-        parts = sheet['parts']
-        xs,ys = zip(*sheet['outer'])
-        x0,x1,y0,y1 = min(xs),max(xs),min(ys),max(ys)
-        width,height = x1-x0,y1-y0
-        scale = min(1100/width,650/height)
-        title = tr('sheet_d',sheet['index']+1)
-        material_label = sheet['sheet'].get('_ip_nesting',{}).get('label') or sheet['sheet'].get('label')
-        if material_label:
-            title += ' · '+str(material_label)
-        content.append('<g class="sheet" data-sheet-index="%d">' % sheet['index'])
-        content.append(text(40,y+20,title,23))
-        content.append(text(40,y+48,'%.2f × %.2f %s · %s' % (width,height,unit,tr('result_info_sheet_area',sheet['area'],area_unit))))
-        utilisation = 100*sheet['used']/sheet['area']
-        content.append(text(40,y+76,tr('result_info_utilisation',utilisation)+' · '+tr('result_info_waste',100-utilisation)))
-        content.append(text(40,y+104,tr('result_info_placed_total',len(parts),len(parts))))
-        drawing_y = y+126
-        content.append('<g transform="translate(%.6f %.6f) scale(%.9f %.9f)">' %
-                       (40-x0*scale,drawing_y+y1*scale,scale,-scale))
-        content.append('<path class="sheet-outline" d="%s" fill="#f4f6f8" fill-rule="evenodd" stroke="#677587" stroke-width="%.9f"/>' %
-                       (_path(sheet['outer'],sheet['holes']),1.5/scale))
-        for part in parts:
-            placement = part['placement']
-            title = '#%d · %s · X %.2f · Y %.2f · %.2f° · %.2f %s' % (
-                part['number'],part['label'],float(placement.get('x',0)),float(placement.get('y',0)),
-                float(placement.get('rotation',0)),part['area'],area_unit)
-            content.append('<path class="nesting-part" data-part-number="%d" d="%s" fill="%s" fill-rule="evenodd" stroke="#344457" stroke-width="%.9f"><title>%s</title></path>' %
-                           (part['number'],_path(part['outer'],part['holes']),part['colour'],.8/scale,escape(title)))
-            px = (min(p[0] for p in part['outer'])+max(p[0] for p in part['outer']))/2
-            py = (min(p[1] for p in part['outer'])+max(p[1] for p in part['outer']))/2
-            content.append('<text transform="translate(%.6f %.6f) scale(1 -1)" font-size="%.9f" text-anchor="middle" dominant-baseline="middle">%d</text>' % (px,py,14/scale,part['number']))
-        if offcut is not None and offcut['sheet_index'] == int(sheet['sheet'].get('sheet_instance_index',sheet['index'])) and offcut['area'] > 0:
-            content.append('<path class="reusable-offcut" d="%s" fill="none" stroke="#00a666" stroke-width="%.9f"><title>%s</title></path>' %
-                           (_path(offcut['outer'],offcut['holes']),2/scale,escape(str(offcut_text(data,translate)))))
-        content.append('</g>')
-        y = drawing_y+height*scale+32
-        for part in parts:
-            placement = part['placement']
-            content.append('<rect x="40" y="%.3f" width="16" height="16" fill="%s"/>' % (y-13,part['colour']))
-            content.append(text(68,y,'#%d · %s · X %.2f · Y %.2f · %.2f° · %.2f %s' % (
-                part['number'],part['label'],float(placement.get('x',0)),float(placement.get('y',0)),
-                float(placement.get('rotation',0)),part['area'],area_unit),14))
-            y += 26
-        content.append('</g>')
-        y += 38
-    if unplaced:
-        content.append(text(40,y,tr('unplaced_parts_label',len(unplaced)),23))
-        y += 32
-        for item in unplaced:
-            source = sources.get(str(item.get('_ip_nesting',{}).get('source_part_index',item.get('source_part_index'))),{})
-            label = item.get('_ip_nesting',{}).get('label') or source.get('label') or item.get('source') or item.get('id','')
-            content.append(text(40,y,label))
-            y += 26
-    metadata = dict(job_id=data.get('job_id'),units=unit,placed=count,unplaced=len(unplaced),
-                    used_sheets=len(used_sheets),sheet_area=total_area,part_area=total_used)
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="%.3f" viewBox="0 0 1200 %.3f">\n'
-            '<title>%s</title><metadata>%s</metadata>\n'
-            '<rect width="100%%" height="100%%" fill="white"/>\n'
-            '<g font-family="Segoe UI, DejaVu Sans, sans-serif" fill="#263449">\n%s\n</g></svg>\n') % (
-                y+30,y+30,escape(tr('result_info')),escape(json.dumps(metadata,ensure_ascii=False)), '\n'.join(content))
+        points = _ring(outer)
+        holes = [_ring(h) for h in sheet.get('holes') or []]
+        area = _shape_area(points, holes)
+        instance = int(sheet.get('sheet_instance_index', index))
+        if area <= 0 or instance in by_index:
+            raise ValueError('Invalid sheet area or duplicate sheet instance')
+        by_index[instance] = index
+        sheets.append(dict(points=points, holes=holes, parts=[], materialArea=area, occupiedArea=0.,
+                           stock=_stock_info(sheet, session.get('sheets') or [])))
+    if not sheets:
+        raise ValueError('Result has no sheets')
+
+    count = 0
+    for placement in data.get('placements', []):
+        if not placement.get('placed', True):
+            continue
+        instance = int(placement.get('sheet_instance_index', 0))
+        if instance not in by_index:
+            raise ValueError('Result placements do not match sheets')
+        sheet = sheets[by_index[instance]]
+        key, source = source_for(placement)
+        if placement.get('absolute_points'):
+            points = _ring(placement['absolute_points'])
+        else:
+            points = _transform(source['points'] or placement.get('points', []), placement)
+        if 'absolute_holes' in placement:
+            holes = [_ring(h) for h in placement['absolute_holes'] or []]
+        else:
+            holes = [_transform(h, placement) for h in source['holes']]
+        if not source['points']:
+            # Older reports may contain only positioned geometry. Undo the
+            # rotation for the dimensions shown in the source list.
+            source['points'] = _transform(points, dict(rotation=-float(placement.get('rotation', 0))))
+        count += 1
+        net = _shape_area(points, holes)
+        sheet['occupiedArea'] += net
+        sheet['parts'].append(dict(source=key, name=source['name'], number=count,
+                                   points=points, holes=holes, netArea=net,
+                                   x=float(placement.get('x', 0)), y=float(placement.get('y', 0)),
+                                   rotation=float(placement.get('rotation', 0))))
+
+    missing = []
+    for item in data.get('unplaced') or []:
+        key, source = source_for(item)
+        if not source['points'] and item.get('points'):
+            source['points'] = _ring(item['points'])
+        missing.append(dict(source=key))
+
+    offcut = reusable_offcut(data)
+    if offcut:
+        offcut = dict(offcut, sheetIndex=by_index.get(offcut['sheet_index']), points=offcut['outer'])
+    used_area = sum(s['occupiedArea'] for s in sheets)
+    stock_area = sum(s['materialArea'] for s in sheets if s['parts'])
+    info = dict(sheets=sheets, occupiedArea=used_area, sheetArea=stock_area,
+                utilisation=100*used_area/stock_area if stock_area else 0.,
+                job_id=data.get('job_id') or session.get('job_id') or '',
+                created_at=data.get('created_at') or session.get('created_at') or '',
+                unplaced=missing, reusableOffcutInfo=offcut,
+                clearances=data.get('clearances') or {})
+    return Report(info, sources, translate, units or data.get('units', 'mm')).render()
 
 
 def export_from_panel(panel):
@@ -185,7 +168,10 @@ def export_from_panel(panel):
     if path.suffix.lower() != '.svg':
         path = Path(str(path)+'.svg')
     try:
-        document = render_result_svg(importer.result_data,tr)
+        document = render_result_svg(importer.result_data, tr,
+                                     units=getattr(panel, 'display_units', 'mm'),
+                                     session=getattr(importer, 'session_data', None),
+                                     shapes=getattr(importer, '_source_shapes', None))
         path.write_text(document,encoding='utf-8')
         return True
     except Exception as exc:

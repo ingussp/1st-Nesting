@@ -624,5 +624,12 @@
   "fill_direction": "Anordnungsrichtung",
   "fill_direction_narrow_to_wide": "Von schmal nach breit",
   "fill_direction_wide_to_narrow": "Von breit nach schmal",
-  "select_all": "Alles auswählen"
+  "select_all": "Alles auswählen",
+  "svg.placed": "Platzierte / gesamte Teile",
+  "svg.utilisation": "Blechausnutzung",
+  "svg.occupied_area": "Belegte Fläche",
+  "svg.sheet_area": "Blechfläche",
+  "svg.reusable_offcut": "Zusammenhängendes Reststück",
+  "svg.sheet_margin": "Plattenrandabstand",
+  "svg.part_spacing": "Teileabstand"
 }

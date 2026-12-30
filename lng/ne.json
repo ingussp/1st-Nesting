@@ -624,5 +624,12 @@
   "fill_direction": "विन्यासको दिशा",
   "fill_direction_narrow_to_wide": "साँघुरोबाट फराकिलोतर्फ",
   "fill_direction_wide_to_narrow": "फराकिलोबाट साँघुरोतर्फ",
-  "select_all": "सबै चयन गर्नुहोस्"
+  "select_all": "सबै चयन गर्नुहोस्",
+  "svg.placed": "राखिएका / कुल भागहरू",
+  "svg.utilisation": "पाना उपयोग",
+  "svg.occupied_area": "ओगटेको क्षेत्रफल",
+  "svg.sheet_area": "पाना क्षेत्रफल",
+  "svg.reusable_offcut": "एकै टुक्रामा बाँकी भाग",
+  "svg.sheet_margin": "मार्जिन",
+  "svg.part_spacing": "भागहरूको दूरी"
 }

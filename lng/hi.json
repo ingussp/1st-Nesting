@@ -624,5 +624,12 @@
   "fill_direction": "विन्यास की दिशा",
   "fill_direction_narrow_to_wide": "संकीर्ण से चौड़े की ओर",
   "fill_direction_wide_to_narrow": "चौड़े से संकीर्ण की ओर",
-  "select_all": "सभी का चयन करें"
+  "select_all": "सभी का चयन करें",
+  "svg.placed": "रखे गए / कुल भाग",
+  "svg.utilisation": "शीट उपयोग",
+  "svg.occupied_area": "घेरा गया क्षेत्रफल",
+  "svg.sheet_area": "शीट क्षेत्रफल",
+  "svg.reusable_offcut": "एक टुकड़े में बचा हुआ भाग",
+  "svg.sheet_margin": "मार्जिन",
+  "svg.part_spacing": "भागों के बीच दूरी"
 }

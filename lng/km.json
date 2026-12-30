@@ -624,5 +624,12 @@
   "fill_direction": "ទិសដៅរៀបចំ",
   "fill_direction_narrow_to_wide": "ពីផ្នែកចង្អៀតទៅផ្នែកទូលាយ",
   "fill_direction_wide_to_narrow": "ពីផ្នែកទូលាយទៅផ្នែកចង្អៀត",
-  "select_all": "ជ្រើសរើសទាំងអស់។"
+  "select_all": "ជ្រើសរើសទាំងអស់។",
+  "svg.placed": "ដាក់ / សរុបផ្នែក",
+  "svg.utilisation": "ការប្រើប្រាស់សន្លឹក",
+  "svg.occupied_area": "ផ្ទៃដែលបានប្រើ",
+  "svg.sheet_area": "ផ្ទៃសន្លឹក",
+  "svg.reusable_offcut": "សំណល់ជាបំណែកតែមួយ",
+  "svg.sheet_margin": "រឹម",
+  "svg.part_spacing": "ចន្លោះបំណែក"
 }

@@ -624,5 +624,12 @@
   "fill_direction": "Yerləşdirmə istiqaməti",
   "fill_direction_narrow_to_wide": "Dardan enliyə",
   "fill_direction_wide_to_narrow": "Enlidən dara",
-  "select_all": "Hamısını seçin"
+  "select_all": "Hamısını seçin",
+  "svg.placed": "Yerləşdirilən / cəmi hissələr",
+  "svg.utilisation": "Lövhədən istifadə",
+  "svg.occupied_area": "Tutulmuş sahə",
+  "svg.sheet_area": "Lövhə sahəsi",
+  "svg.reusable_offcut": "Birparça qalıq",
+  "svg.sheet_margin": "Kənar",
+  "svg.part_spacing": "Hissə aralığı"
 }

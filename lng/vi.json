@@ -624,5 +624,12 @@
   "fill_direction": "Hướng sắp xếp",
   "fill_direction_narrow_to_wide": "Từ hẹp đến rộng",
   "fill_direction_wide_to_narrow": "Từ rộng đến hẹp",
-  "select_all": "Chọn tất cả"
+  "select_all": "Chọn tất cả",
+  "svg.placed": "Đã đặt / tổng số chi tiết",
+  "svg.utilisation": "Sử dụng tấm",
+  "svg.occupied_area": "Diện tích đã dùng",
+  "svg.sheet_area": "Diện tích tấm",
+  "svg.reusable_offcut": "Phần dư liền một mảnh",
+  "svg.sheet_margin": "Lề",
+  "svg.part_spacing": "Khoảng cách chi tiết"
 }

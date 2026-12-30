@@ -624,5 +624,12 @@
   "fill_direction": "Išdėstymo kryptis",
   "fill_direction_narrow_to_wide": "Nuo siauresnės iki platesnės pusės",
   "fill_direction_wide_to_narrow": "Nuo platesnės iki siauresnės pusės",
-  "select_all": "Pasirinkite viską"
+  "select_all": "Pasirinkite viską",
+  "svg.placed": "Sudėta / iš viso dalių",
+  "svg.utilisation": "Lakšto panaudojimas",
+  "svg.occupied_area": "Užimtas plotas",
+  "svg.sheet_area": "Lakšto plotas",
+  "svg.reusable_offcut": "Vientisa atraiža",
+  "svg.sheet_margin": "Paraštė",
+  "svg.part_spacing": "Dalių tarpas"
 }

@@ -624,5 +624,12 @@
   "fill_direction": "جهت چیدمان",
   "fill_direction_narrow_to_wide": "از باریک به پهن",
   "fill_direction_wide_to_narrow": "از پهن به باریک",
-  "select_all": "همه را انتخاب کنید"
+  "select_all": "همه را انتخاب کنید",
+  "svg.placed": "قرارگرفته / کل قطعات",
+  "svg.utilisation": "استفاده از ورق",
+  "svg.occupied_area": "مساحت اشغال‌شده",
+  "svg.sheet_area": "مساحت ورق",
+  "svg.reusable_offcut": "باقی‌ماندهٔ یکپارچه",
+  "svg.sheet_margin": "حاشیه",
+  "svg.part_spacing": "فاصله قطعات"
 }

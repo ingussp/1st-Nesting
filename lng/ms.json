@@ -624,5 +624,12 @@
   "fill_direction": "Arah susunan",
   "fill_direction_narrow_to_wide": "Dari sempit ke lebar",
   "fill_direction_wide_to_narrow": "Dari lebar ke sempit",
-  "select_all": "Pilih semua"
+  "select_all": "Pilih semua",
+  "svg.placed": "Diletakkan / jumlah bahagian",
+  "svg.utilisation": "Penggunaan kepingan",
+  "svg.occupied_area": "Luas digunakan",
+  "svg.sheet_area": "Luas kepingan",
+  "svg.reusable_offcut": "Lebihan sekeping utuh",
+  "svg.sheet_margin": "Jidar",
+  "svg.part_spacing": "Jarak bahagian"
 }

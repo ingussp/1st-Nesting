@@ -624,5 +624,12 @@
   "fill_direction": "বিন্যাসের দিক",
   "fill_direction_narrow_to_wide": "সরু থেকে চওড়া",
   "fill_direction_wide_to_narrow": "চওড়া থেকে সরু",
-  "select_all": "সব নির্বাচন করুন"
+  "select_all": "সব নির্বাচন করুন",
+  "svg.placed": "স্থাপিত / মোট অংশ",
+  "svg.utilisation": "শিট ব্যবহার",
+  "svg.occupied_area": "ব্যবহৃত ক্ষেত্রফল",
+  "svg.sheet_area": "শিটের ক্ষেত্রফল",
+  "svg.reusable_offcut": "একখণ্ড অবশিষ্টাংশ",
+  "svg.sheet_margin": "মার্জিন",
+  "svg.part_spacing": "অংশের দূরত্ব"
 }

@@ -624,5 +624,12 @@
   "fill_direction": "配置方向",
   "fill_direction_narrow_to_wide": "狭い側から広い側へ",
   "fill_direction_wide_to_narrow": "広い側から狭い側へ",
-  "select_all": "すべて選択"
+  "select_all": "すべて選択",
+  "svg.placed": "配置済み / 合計パーツ",
+  "svg.utilisation": "シート使用率",
+  "svg.occupied_area": "使用面積",
+  "svg.sheet_area": "シート面積",
+  "svg.reusable_offcut": "一体の端材",
+  "svg.sheet_margin": "シート余白",
+  "svg.part_spacing": "部品間隔"
 }

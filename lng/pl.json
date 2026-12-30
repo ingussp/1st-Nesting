@@ -624,5 +624,12 @@
   "fill_direction": "Kierunek rozmieszczania",
   "fill_direction_narrow_to_wide": "Od węższej do szerszej strony",
   "fill_direction_wide_to_narrow": "Od szerszej do węższej strony",
-  "select_all": "Zaznacz wszystko"
+  "select_all": "Zaznacz wszystko",
+  "svg.placed": "Umieszczone / łącznie części",
+  "svg.utilisation": "Wykorzystanie arkusza",
+  "svg.occupied_area": "Zajęta powierzchnia",
+  "svg.sheet_area": "Powierzchnia arkusza",
+  "svg.reusable_offcut": "Odpad w jednym kawałku",
+  "svg.sheet_margin": "Margines",
+  "svg.part_spacing": "Odstęp części"
 }

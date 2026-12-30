@@ -624,5 +624,12 @@
   "fill_direction": "כיוון הסידור",
   "fill_direction_narrow_to_wide": "מהצר לרחב",
   "fill_direction_wide_to_narrow": "מהרחב לצר",
-  "select_all": "בחר הכל"
+  "select_all": "בחר הכל",
+  "svg.placed": "חלקים שהונחו / סה\"כ",
+  "svg.utilisation": "ניצול לוח",
+  "svg.occupied_area": "שטח תפוס",
+  "svg.sheet_area": "שטח לוח",
+  "svg.reusable_offcut": "שארית בחלק אחד",
+  "svg.sheet_margin": "שוליים",
+  "svg.part_spacing": "מרווח בין חלקים"
 }

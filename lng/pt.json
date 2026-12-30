@@ -624,5 +624,12 @@
   "fill_direction": "Direção de disposição",
   "fill_direction_narrow_to_wide": "Do lado estreito para o largo",
   "fill_direction_wide_to_narrow": "Do lado largo para o estreito",
-  "select_all": "Selecionar tudo"
+  "select_all": "Selecionar tudo",
+  "svg.placed": "Posicionadas / total de peças",
+  "svg.utilisation": "Aproveitamento da chapa",
+  "svg.occupied_area": "Área ocupada",
+  "svg.sheet_area": "Área da chapa",
+  "svg.reusable_offcut": "Retalho de uma só peça",
+  "svg.sheet_margin": "Margem",
+  "svg.part_spacing": "Espaçamento das peças"
 }

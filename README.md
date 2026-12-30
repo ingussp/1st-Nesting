@@ -275,12 +275,12 @@ Successful snapshots are imported into **Nesting_Result**. Each sheet has a grou
 
 **Export nesting result to SVG** exports the latest successfully imported result from the current task panel. Choose a destination file; cancelling the save dialog leaves files untouched. A newly opened panel needs a successful result before export becomes available.
 
-The report includes:
+Open the SVG directly in a browser to use the interactive legend. Point to a row or press Tab to highlight all copies of that source on the sheet. Hover over a part for its placement coordinates, rotation and net area. Small pieces keep their color and tooltip when there is too little space for a number.
 
-- Stock contours and selected holes, with each placed part in a separate colour.
-- Part numbers and a legend containing labels, XY coordinates, rotations and net areas.
-- Overall and per-sheet utilisation and waste, used sheet counts, placed/unplaced counts and unplaced part information.
-- Job identity and report creation time.
+- Each sheet shows stock dimensions, selected holes and a texture arrow for grain-oriented material.
+- The legend groups copies by source row and shows dimensions, available thickness and quantity. Unplaced parts are listed separately.
+- The overview includes occupied area, sheet area, utilisation, waste, job identity and creation time. Green hatching marks the measured single-piece offcut.
+- Dimensions and areas follow the panel's display units. The SVG retains millimetre geometry. The standalone file needs no scripts or network connection. Browser print styles fit the entire report on one A4 page.
 
 Texture members appear individually. Utilisation uses actual net part areas and net sheet areas, rather than the area of a group's enclosing proxy. Engine-generated remaining offcuts can be conservative around groups because reserved internal gaps are not available for nesting.
 

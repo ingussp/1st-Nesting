@@ -624,5 +624,12 @@
   "fill_direction": "සැකසුම් දිශාව",
   "fill_direction_narrow_to_wide": "පටු පැත්තේ සිට පළල් පැත්තට",
   "fill_direction_wide_to_narrow": "පළල් පැත්තේ සිට පටු පැත්තට",
-  "select_all": "සියල්ල තෝරන්න"
+  "select_all": "සියල්ල තෝරන්න",
+  "svg.placed": "තබා ඇති / මුළු කොටස්",
+  "svg.utilisation": "තහඩු භාවිතය",
+  "svg.occupied_area": "භාවිත කළ ප්‍රදේශය",
+  "svg.sheet_area": "තහඩු වර්ගඵලය",
+  "svg.reusable_offcut": "එක් කැබැල්ලක ඉතිරි ද්‍රව්‍ය",
+  "svg.sheet_margin": "ආන්තිකය",
+  "svg.part_spacing": "කොටස් අතර දුර"
 }

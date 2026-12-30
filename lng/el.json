@@ -624,5 +624,12 @@
   "fill_direction": "Κατεύθυνση τοποθέτησης",
   "fill_direction_narrow_to_wide": "Από το στενό στο φαρδύ",
   "fill_direction_wide_to_narrow": "Από το φαρδύ στο στενό",
-  "select_all": "Επιλέξτε όλα"
+  "select_all": "Επιλέξτε όλα",
+  "svg.placed": "Τοποθετημένα / σύνολο μερών",
+  "svg.utilisation": "Αξιοποίηση φύλλου",
+  "svg.occupied_area": "Κατειλημμένη επιφάνεια",
+  "svg.sheet_area": "Εμβαδόν φύλλου",
+  "svg.reusable_offcut": "Ενιαίο υπόλοιπο υλικού",
+  "svg.sheet_margin": "Περιθώριο",
+  "svg.part_spacing": "Απόσταση εξαρτημάτων"
 }

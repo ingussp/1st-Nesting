@@ -624,5 +624,12 @@
   "fill_direction": "Орналастыру бағыты",
   "fill_direction_narrow_to_wide": "Тар жағынан кең жағына",
   "fill_direction_wide_to_narrow": "Кең жағынан тар жағына",
-  "select_all": "Барлығын таңдаңыз"
+  "select_all": "Барлығын таңдаңыз",
+  "svg.placed": "Орналастырылған / барлығы бөлшектер",
+  "svg.utilisation": "Парақты пайдалану",
+  "svg.occupied_area": "Алып жатқан аудан",
+  "svg.sheet_area": "Парақ ауданы",
+  "svg.reusable_offcut": "Біртұтас қалдық",
+  "svg.sheet_margin": "Жиек",
+  "svg.part_spacing": "Бөлшектер аралығы"
 }

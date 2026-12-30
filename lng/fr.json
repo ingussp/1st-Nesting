@@ -624,5 +624,12 @@
   "fill_direction": "Sens de placement",
   "fill_direction_narrow_to_wide": "Du plus étroit au plus large",
   "fill_direction_wide_to_narrow": "Du plus large au plus étroit",
-  "select_all": "Tout sélectionner"
+  "select_all": "Tout sélectionner",
+  "svg.placed": "Pièces placées / total",
+  "svg.utilisation": "Utilisation de la plaque",
+  "svg.occupied_area": "Surface occupée",
+  "svg.sheet_area": "Surface de plaque",
+  "svg.reusable_offcut": "Chute d’un seul tenant",
+  "svg.sheet_margin": "Marge de la plaque",
+  "svg.part_spacing": "Espacement des pièces"
 }

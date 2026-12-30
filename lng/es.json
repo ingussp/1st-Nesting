@@ -624,5 +624,12 @@
   "fill_direction": "Dirección de colocación",
   "fill_direction_narrow_to_wide": "De estrecho a ancho",
   "fill_direction_wide_to_narrow": "De ancho a estrecho",
-  "select_all": "Seleccionar todo"
+  "select_all": "Seleccionar todo",
+  "svg.placed": "Colocadas / total de piezas",
+  "svg.utilisation": "Aprovechamiento de la chapa",
+  "svg.occupied_area": "Área ocupada",
+  "svg.sheet_area": "Área de la chapa",
+  "svg.reusable_offcut": "Retal de una sola pieza",
+  "svg.sheet_margin": "Margen de plancha",
+  "svg.part_spacing": "Separación entre piezas"
 }
