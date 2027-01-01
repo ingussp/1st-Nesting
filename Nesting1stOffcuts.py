@@ -16,6 +16,7 @@ Goal:
 to holes later by the UI/export pipeline.
 """
 from Nesting1stLanguages import tr
+from Nesting1stImport2D import dxf_import_preferences
 
 import os
 import traceback
@@ -224,17 +225,18 @@ def extract_offcut_from_dxf(path, debug=False, deflection=0.1):
 
         doc = App.newDocument(doc_name)
 
-        if not _import_dxf(path, doc.Name):
-            return None, None, None, []
+        with dxf_import_preferences():
+            if not _import_dxf(path, doc.Name):
+                return None, None, None, []
 
-        try:
-            doc.recompute()
-        except Exception:
-            if debug:
-                App.Console.PrintWarning(
-                    tr('offcuts_debug_recompute_failed')
-                    + traceback.format_exc()
-                )
+            try:
+                doc.recompute()
+            except Exception:
+                if debug:
+                    App.Console.PrintWarning(
+                        tr('offcuts_debug_recompute_failed')
+                        + traceback.format_exc()
+                    )
 
         objects = list(_iter_doc_objects_recursive(doc))
 

@@ -13,6 +13,7 @@ Notes:
 """
 from Nesting1stLanguages import tr
 
+from contextlib import contextmanager, nullcontext
 import os
 import tempfile
 import traceback
@@ -39,6 +40,21 @@ def _ensure_preview_doc(panel):
     if panel.preview_doc_name not in App.listDocuments():
         App.newDocument(panel.preview_doc_name)
     return App.getDocument(panel.preview_doc_name)
+
+
+# FreeCAD/FreeCAD#31637: keep abort enabled through the DXF recompute to clear the busy cursor.
+@contextmanager
+def dxf_import_preferences():
+    prefs = App.ParamGet("User parameter:BaseApp/Preferences/Document")
+    if prefs.GetBool("CanAbortRecompute", True):
+        yield
+        return
+
+    prefs.SetBool("CanAbortRecompute", True)
+    try:
+        yield
+    finally:
+        prefs.SetBool("CanAbortRecompute", False)
 
 
 # Import DXF into doc_name.
@@ -312,14 +328,18 @@ def import_2d_file_to_preview(panel, path, fmt=None, make_faces_if_possible=True
 
         before = set([o.Name for o in p_doc.Objects])
 
-        ok = False
-        if fmt == "dxf":
-            ok = _import_dxf(path, p_doc.Name)
-        elif fmt == "svg":
-            ok = _import_svg(path, p_doc.Name)
-        else:
+        if fmt not in ("dxf", "svg"):
             App.Console.PrintError(tr('ipnestingimport2d_unsupported_format_s') % fmt)
             return created_names
+
+        importer = _import_dxf if fmt == "dxf" else _import_svg
+        with dxf_import_preferences() if fmt == "dxf" else nullcontext():
+            ok = importer(path, p_doc.Name)
+            if ok:
+                try:
+                    p_doc.recompute()
+                except Exception:
+                    pass
 
         if not ok:
             App.Console.PrintError(tr('ipnestingimport2d_import_failed_for_s') % path)
@@ -328,11 +348,6 @@ def import_2d_file_to_preview(panel, path, fmt=None, make_faces_if_possible=True
                     if obj.Name not in before:
                         p_doc.removeObject(obj.Name)
             return created_names
-
-        try:
-            p_doc.recompute()
-        except Exception:
-            pass
 
         after_objs = [o for o in p_doc.Objects if o.Name not in before]
         if not after_objs:

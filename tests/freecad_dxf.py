@@ -140,6 +140,36 @@ class DXFTests(unittest.TestCase):
         obj.Shape = Part.read(str(path))
         self.check_export(obj)
 
+    def test_dxf_preference_restored_on_failure_and_svg_untouched(self):
+        import Nesting1stImport2D as preview
+        import Nesting1stOffcuts as offcuts
+        prefs = App.ParamGet('User parameter:BaseApp/Preferences/Document')
+        key = 'CanAbortRecompute'
+        if prefs.GetBool(key, False) != prefs.GetBool(key, True):
+            self.addCleanup(prefs.RemBool, key)
+        else:
+            self.addCleanup(prefs.SetBool, key, prefs.GetBool(key))
+        path = str(self.folder / 'sample.dxf')
+        Path(path).touch()
+        observed = []
+
+        def fail(*args):
+            observed.append(prefs.GetBool(key, True))
+            raise RuntimeError('Import interrupted')
+
+        for enabled in (False, True):
+            prefs.SetBool(key, enabled)
+            observed.clear()
+            with patch.object(preview, '_import_dxf', side_effect=fail):
+                self.assertEqual(preview.import_dxf_to_preview(self.panel, path), [])
+            self.assertEqual(prefs.GetBool(key, not enabled), enabled)
+            with patch.object(offcuts, '_import_dxf', side_effect=fail):
+                self.assertIsNone(offcuts.extract_offcut_from_dxf(path)[0])
+            self.assertEqual(prefs.GetBool(key, not enabled), enabled)
+            with patch.object(preview, '_import_svg', side_effect=fail):
+                self.assertEqual(preview.import_svg_to_preview(self.panel, path), [])
+            self.assertEqual(observed, [True, True, enabled])
+
     def test_actual_dxf_import_keeps_circles_and_arcs(self):
         from Nesting1stImport2D import import_dxf_to_preview
         original = self.preview.addObject('Part::Feature', 'InputDXF')
